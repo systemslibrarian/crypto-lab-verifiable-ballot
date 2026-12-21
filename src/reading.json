@@ -1,0 +1,18 @@
+[
+  {
+    "citation": "T. Elgamal. A public key cryptosystem and a signature scheme based on discrete logarithms. IEEE Transactions on Information Theory, 1985, pp. 469-472.",
+    "doi": "10.1109/TIT.1985.1057074",
+    "catalogId": "CL21369",
+    "checkedUtc": "2026-12-21",
+    "label": "ElGamal construction",
+    "note": "The original public-key encryption construction used as background for ballot encryption."
+  },
+  {
+    "label": "SHA-2 component",
+    "citation": "National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015.",
+    "doi": "10.6028/NIST.FIPS.180-4",
+    "catalogId": "CL18621",
+    "checkedUtc": "2026-12-21",
+    "note": "The defining SHA-256 and SHA-512 function specification for the hash component."
+  }
+]
