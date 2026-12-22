@@ -137,6 +137,8 @@ Coercion resistance (see Selene), mixnets (marked as an extension point, not bui
 
 - **ElGamal construction.** T. Elgamal. A public key cryptosystem and a signature scheme based on discrete logarithms. IEEE Transactions on Information Theory, 1985, pp. 469-472. [doi:10.1109/TIT.1985.1057074](https://doi.org/10.1109/TIT.1985.1057074). The original public-key encryption construction used as background for ballot encryption.
 - **SHA-2 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The defining SHA-256 and SHA-512 function specification for the hash component.
+- **Chaum–Pedersen proof foundation.** David Chaum, Torben Pryds Pedersen. Wallet Databases with Observers. CRYPTO ’92, LNCS 740, pp. 89–105, 1993. [doi:10.1007/3-540-48071-4_7](https://doi.org/10.1007/3-540-48071-4_7). Original Chaum–Pedersen proof foundation for the ballot and decryption verification layers. The disjunctive ballot proof additionally uses an OR composition and a separately specified non-interactive transcript.
+- **Verifiable homomorphic election construction.** Ronald Cramer, Rosario Gennaro, Berry Schoenmakers. A Secure and Optimally Efficient Multi-Authority Election Scheme. EUROCRYPT ’97, LNCS 1233, pp. 103–118, 1997. [doi:10.1007/3-540-69053-0_9](https://doi.org/10.1007/3-540-69053-0_9). Foundational homomorphic election construction combining encrypted votes with validity proofs. Read it as the multi-authority extension and construction context; this lab uses a single trustee and does not implement the complete published scheme.
 
 <!-- END GENERATED FURTHER READING -->
 

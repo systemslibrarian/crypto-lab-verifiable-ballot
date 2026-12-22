@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T14:49:55.959917+00:00",
+  "checkedUtc": "2026-12-22T02:44:25.668150+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -52,6 +52,87 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.180-4",
       "note": null
+    },
+    {
+      "doi": "10.1007/3-540-48071-4_7",
+      "crossrefDoi": "10.1007/3-540-48071-4_7",
+      "title": "Wallet Databases with Observers",
+      "authors": [
+        "David Chaum",
+        "Torben Pryds Pedersen"
+      ],
+      "editors": [],
+      "year": 1993,
+      "publisher": "Springer Berlin Heidelberg",
+      "citation": "David Chaum, Torben Pryds Pedersen. Wallet Databases with Observers. CRYPTO ’92, LNCS 740, pp. 89–105, 1993.",
+      "officialSource": "https://link.springer.com/chapter/10.1007/3-540-48071-4_7",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-48071-4_7",
+      "catalogId": "CL22473",
+      "checkedUtc": "2026-12-22T02:44:25.667550+00:00",
+      "primaryMetadataSource": "https://link.springer.com/chapter/10.1007/3-540-48071-4_7",
+      "editionNote": "CRYPTO 1992 proceedings published in 1993. Crossref omits the publication year; the year follows the publisher citation and copyright, not the 2001 archive date.",
+      "catalogRowAtCheck": 47937,
+      "catalogIdentityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22. Work/edition identity only; no PDF byte-equivalence claim."
+    },
+    {
+      "doi": "10.1007/3-540-69053-0_9",
+      "crossrefDoi": "10.1007/3-540-69053-0_9",
+      "title": "A Secure and Optimally Efficient Multi-Authority Election Scheme",
+      "authors": [
+        "Ronald Cramer",
+        "Rosario Gennaro",
+        "Berry Schoenmakers"
+      ],
+      "editors": [],
+      "year": 1997,
+      "publisher": "Springer Berlin Heidelberg",
+      "citation": "Ronald Cramer, Rosario Gennaro, Berry Schoenmakers. A Secure and Optimally Efficient Multi-Authority Election Scheme. EUROCRYPT ’97, LNCS 1233, pp. 103–118, 1997.",
+      "officialSource": "https://link.springer.com/chapter/10.1007/3-540-69053-0_9",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-69053-0_9",
+      "catalogId": "CL19783",
+      "checkedUtc": "2026-12-22T02:44:25.668127+00:00",
+      "primaryMetadataSource": "https://link.springer.com/chapter/10.1007/3-540-69053-0_9",
+      "catalogRowAtCheck": 44569,
+      "catalogIdentityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22. Work/edition identity only; no PDF byte-equivalence claim."
     }
-  ]
+  ],
+  "catalogSelection": {
+    "checkedUtc": "2026-12-22T02:44:25.668147+00:00",
+    "method": "Direct fit to the existing construction and secure implementation, preferring original publications and normative standards; venue and catalog review status considered. Bibliographic selection does not confer scientific review credit.",
+    "records": [
+      {
+        "doi": "10.1109/TIT.1985.1057074",
+        "catalogId": "CL21369",
+        "catalogRowAtCheck": 46169,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22. Work/edition identity only; no PDF byte-equivalence claim.",
+        "selectionReason": "The original public-key encryption construction used as background for ballot encryption."
+      },
+      {
+        "doi": "10.6028/NIST.FIPS.180-4",
+        "catalogId": "CL18621",
+        "catalogRowAtCheck": 43654,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The defining SHA-256 and SHA-512 function specification for the hash component."
+      },
+      {
+        "doi": "10.1007/3-540-48071-4_7",
+        "catalogId": "CL22473",
+        "catalogRowAtCheck": 47937,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22. Work/edition identity only; no PDF byte-equivalence claim.",
+        "selectionReason": "Original Chaum–Pedersen proof foundation for the ballot and decryption verification layers. The disjunctive ballot proof additionally uses an OR composition and a separately specified non-interactive transcript."
+      },
+      {
+        "doi": "10.1007/3-540-69053-0_9",
+        "catalogId": "CL19783",
+        "catalogRowAtCheck": 44569,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22. Work/edition identity only; no PDF byte-equivalence claim.",
+        "selectionReason": "Foundational homomorphic election construction combining encrypted votes with validity proofs. Read it as the multi-authority extension and construction context; this lab uses a single trustee and does not implement the complete published scheme."
+      }
+    ]
+  },
+  "enrichmentScope": "Minimum-four current catalog work selection for original constructions, their security proofs and relevant implementation standards. Extensions and comparison readings are explicitly distinguished from the implemented lab; no cryptanalytic curation or change to scientific acceptance states."
 }

@@ -14,5 +14,21 @@
     "catalogId": "CL18621",
     "checkedUtc": "2026-12-21",
     "note": "The defining SHA-256 and SHA-512 function specification for the hash component."
+  },
+  {
+    "label": "Chaum–Pedersen proof foundation",
+    "citation": "David Chaum, Torben Pryds Pedersen. Wallet Databases with Observers. CRYPTO ’92, LNCS 740, pp. 89–105, 1993.",
+    "doi": "10.1007/3-540-48071-4_7",
+    "catalogId": "CL22473",
+    "checkedUtc": "2026-12-22",
+    "note": "Original Chaum–Pedersen proof foundation for the ballot and decryption verification layers. The disjunctive ballot proof additionally uses an OR composition and a separately specified non-interactive transcript."
+  },
+  {
+    "label": "Verifiable homomorphic election construction",
+    "citation": "Ronald Cramer, Rosario Gennaro, Berry Schoenmakers. A Secure and Optimally Efficient Multi-Authority Election Scheme. EUROCRYPT ’97, LNCS 1233, pp. 103–118, 1997.",
+    "doi": "10.1007/3-540-69053-0_9",
+    "catalogId": "CL19783",
+    "checkedUtc": "2026-12-22",
+    "note": "Foundational homomorphic election construction combining encrypted votes with validity proofs. Read it as the multi-authority extension and construction context; this lab uses a single trustee and does not implement the complete published scheme."
   }
 ]
