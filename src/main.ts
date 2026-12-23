@@ -45,7 +45,13 @@ function selectTab(key: PanelKey): void {
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectTab(tab.dataset.panel as PanelKey));
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.panel as PanelKey;
+      selectTab(key);
+      // Bring the panel's top to just under the sticky top bar (.panel has the
+      // scroll-margin-top that clears it).
+      panelEl(key).scrollIntoView({ block: 'start' });
+    });
     // Roving-tabindex arrow-key navigation across the tablist (WAI-ARIA pattern).
     tab.addEventListener('keydown', (e) => {
       let next = -1;

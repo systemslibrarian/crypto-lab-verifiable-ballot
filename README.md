@@ -66,14 +66,6 @@ npm run test:e2e:all # accessibility gate + claims suite (Playwright, builds fir
 npm run test:mutations
 ```
 
-## Related Demos
-
-- [Threshold Decrypt](https://systemslibrarian.github.io/crypto-lab-threshold-decrypt/) — its Election Tally exhibit covers 0/1-proof ballots, a threshold-decrypted tally and receipt-freeness.
-- [ElGamal Plain](https://systemslibrarian.github.io/crypto-lab-elgamal-plain/) — ElGamal and its homomorphism.
-- [ZK Proof Lab](https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/) — zero-knowledge proofs.
-- [Commit Gate](https://systemslibrarian.github.io/crypto-lab-commit-gate/) — commitments.
-- [Silent Tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/) and [Proof Tally](https://systemslibrarian.github.io/crypto-lab-proof-tally/) — private sums by secret sharing.
-
 ## Build & Verify
 
 - **Unit tests (Vitest): 48 tests**, including:
@@ -129,11 +121,11 @@ Coercion resistance (see Selene), mixnets (marked as an extension point, not bui
 
 *One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
 - **ElGamal construction.** T. Elgamal. A public key cryptosystem and a signature scheme based on discrete logarithms. IEEE Transactions on Information Theory, 1985, pp. 469-472. [doi:10.1109/TIT.1985.1057074](https://doi.org/10.1109/TIT.1985.1057074). The original public-key encryption construction used as background for ballot encryption.
 - **SHA-2 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The defining SHA-256 and SHA-512 function specification for the hash component.
@@ -147,3 +139,20 @@ Coercion resistance (see Selene), mixnets (marked as an extension point, not bui
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Threshold Decrypt](https://systemslibrarian.github.io/crypto-lab-threshold-decrypt/)
+- [ElGamal Plain](https://systemslibrarian.github.io/crypto-lab-elgamal-plain/)
+- [ZK Proof Lab](https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/)
+- [Commit Gate](https://systemslibrarian.github.io/crypto-lab-commit-gate/)
+- [Silent Tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/)
+- [Proof Tally](https://systemslibrarian.github.io/crypto-lab-proof-tally/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

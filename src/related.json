@@ -1,0 +1,8 @@
+[
+  { "id": "threshold-decrypt", "title": "Threshold Decrypt" },
+  { "id": "elgamal-plain", "title": "ElGamal Plain" },
+  { "id": "zk-proof-lab", "title": "ZK Proof Lab" },
+  { "id": "commit-gate", "title": "Commit Gate" },
+  { "id": "silent-tally", "title": "Silent Tally" },
+  { "id": "proof-tally", "title": "Proof Tally" }
+]

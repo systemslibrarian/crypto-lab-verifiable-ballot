@@ -175,15 +175,15 @@
         </aside>
       </div>
 
-      <nav class="tabs" aria-label="Exhibits">
-        <div class="tab-list" role="tablist" aria-label="Verifiable Ballot exhibits">
-          <button class="tab-btn" role="tab" id="tab-intro" aria-selected="true" aria-controls="panel-intro" data-panel="intro">Why verifiable</button>
-          <button class="tab-btn" role="tab" id="tab-cast" aria-selected="false" aria-controls="panel-cast" data-panel="cast" tabindex="-1">Cast a ballot</button>
-          <button class="tab-btn" role="tab" id="tab-board" aria-selected="false" aria-controls="panel-board" data-panel="board" tabindex="-1">Board &amp; tally</button>
-          <button class="tab-btn" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" data-panel="audit" tabindex="-1">Audit</button>
-          <button class="tab-btn" role="tab" id="tab-clash" aria-selected="false" aria-controls="panel-clash" data-panel="clash" tabindex="-1">Clash attack</button>
-          <button class="tab-btn" role="tab" id="tab-weakfs" aria-selected="false" aria-controls="panel-weakfs" data-panel="weakfs" tabindex="-1">Weak Fiat–Shamir</button>
-          <button class="tab-btn" role="tab" id="tab-scope" aria-selected="false" aria-controls="panel-scope" data-panel="scope" tabindex="-1">Scope &amp; sources</button>
+      <nav aria-label="Exhibits">
+        <div class="exhibit-strip" role="tablist" aria-label="Verifiable Ballot exhibits">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-intro" aria-selected="true" aria-controls="panel-intro" data-panel="intro"><span class="exhibit-strip-num" aria-hidden="true">01</span> Why verifiable</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-cast" aria-selected="false" aria-controls="panel-cast" data-panel="cast" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Cast a ballot</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-board" aria-selected="false" aria-controls="panel-board" data-panel="board" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> Board &amp; tally</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" data-panel="audit" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> Audit</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-clash" aria-selected="false" aria-controls="panel-clash" data-panel="clash" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> Clash attack</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-weakfs" aria-selected="false" aria-controls="panel-weakfs" data-panel="weakfs" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> Weak Fiat–Shamir</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-scope" aria-selected="false" aria-controls="panel-scope" data-panel="scope" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">07</span> Scope &amp; sources</button>
         </div>
       </nav>
 
@@ -201,8 +201,8 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
       <li><strong>ElGamal construction.</strong> T. Elgamal. A public key cryptosystem and a signature scheme based on discrete logarithms. IEEE Transactions on Information Theory, 1985, pp. 469-472. <a href="https://doi.org/10.1109/TIT.1985.1057074" target="_blank" rel="noopener noreferrer">doi:10.1109/TIT.1985.1057074</a>. The original public-key encryption construction used as background for ballot encryption.</li>
       <li><strong>SHA-2 component.</strong> National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.180-4</a>. The defining SHA-256 and SHA-512 function specification for the hash component.</li>
       <li><strong>Chaum–Pedersen proof foundation.</strong> David Chaum, Torben Pryds Pedersen. Wallet Databases with Observers. CRYPTO ’92, LNCS 740, pp. 89–105, 1993. <a href="https://doi.org/10.1007/3-540-48071-4_7" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-48071-4_7</a>. Original Chaum–Pedersen proof foundation for the ballot and decryption verification layers. The disjunctive ballot proof additionally uses an OR composition and a separately specified non-interactive transcript.</li>
@@ -216,16 +216,23 @@
 
 <!-- END GENERATED FURTHER READING -->
 
-<footer class="scripture-footer">
-        <p class="footer-links">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-threshold-decrypt/" target="_blank" rel="noopener noreferrer">crypto-lab-threshold-decrypt</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-elgamal-plain/" target="_blank" rel="noopener noreferrer">crypto-lab-elgamal-plain</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/" target="_blank" rel="noopener noreferrer">crypto-lab-zk-proof-lab</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-commit-gate/" target="_blank" rel="noopener noreferrer">crypto-lab-commit-gate</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/" target="_blank" rel="noopener noreferrer">crypto-lab-silent-tally</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-proof-tally/" target="_blank" rel="noopener noreferrer">crypto-lab-proof-tally</a>
-        </p>
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-threshold-decrypt/">Threshold Decrypt</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-elgamal-plain/">ElGamal Plain</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/">ZK Proof Lab</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-commit-gate/">Commit Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">Silent Tally</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-proof-tally/">Proof Tally</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+      <footer class="scripture-footer">
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
     </div>
