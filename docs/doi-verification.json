@@ -94,6 +94,77 @@
       "primaryMetadataSource": "https://link.springer.com/chapter/10.1007/3-540-69053-0_9",
       "catalogRowAtCheck": 44569,
       "catalogIdentityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22. Work/edition identity only; no PDF byte-equivalence claim."
+    },
+    {
+      "doi": "10.1007/3-540-48658-5_19",
+      "title": "Proofs of Partial Knowledge and Simplified Design of Witness Hiding Protocols",
+      "authors": [
+        "Ronald Cramer",
+        "Ivan Bjerre Damgård",
+        "Berry Schoenmakers"
+      ],
+      "year": 1994,
+      "venue": "Advances in Cryptology — CRYPTO ’94",
+      "publisher": "Springer Berlin Heidelberg",
+      "catalogId": "CL14904",
+      "citation": "Ronald Cramer, Ivan Damgård, Berry Schoenmakers. Proofs of Partial Knowledge and Simplified Design of Witness Hiding Protocols. CRYPTO ’94, LNCS 839, pp. 174–187, 1994.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-48658-5_19",
+      "catalogIdentityStatus": "Title and DOI match catalog row CL14904, which carries no year or authors. OpenAlex lists the DOI record with publication_year 2007 and pages 174-187; the year here follows the CRYPTO ’94 proceedings. The abstract was read from the OpenAlex record of the 1995 report version (no DOI), since the DOI record has none."
+    },
+    {
+      "doi": "10.1109/msp.2015.54",
+      "title": "End-to-End Verifiability in Voting Systems, from Theory to Practice",
+      "authors": [
+        "Peter Y. A. Ryan",
+        "Steve Schneider",
+        "Vanessa Teague"
+      ],
+      "year": 2015,
+      "venue": "IEEE Security & Privacy",
+      "volume": "13",
+      "issue": "3",
+      "pages": "59-62",
+      "catalogId": "CL30758",
+      "citation": "Peter Y. A. Ryan, Steve Schneider, Vanessa Teague. End-to-End Verifiability in Voting Systems, from Theory to Practice. IEEE Security & Privacy 13(3), pp. 59–62, 2015.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/msp.2015.54",
+      "catalogIdentityStatus": "Title, year, first author and DOI match catalog row CL30758 and OpenAlex; abstract read in OpenAlex."
+    },
+    {
+      "doi": "10.1109/SP.2012.32",
+      "title": "Clash Attacks on the Verifiability of E-Voting Systems",
+      "authors": [
+        "Ralf Küsters",
+        "Tomasz Truderung",
+        "Andreas Vogt"
+      ],
+      "year": 2012,
+      "venue": "2012 IEEE Symposium on Security and Privacy",
+      "pages": "395-409",
+      "catalogId": "EP2012-0116",
+      "citation": "Ralf Küsters, Tomasz Truderung, Andreas Vogt. Clash Attacks on the Verifiability of E-Voting Systems. IEEE Symposium on Security and Privacy, pp. 395–409, 2012.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/SP.2012.32",
+      "catalogIdentityStatus": "Catalog row EP2012-0116 is the IACR ePrint 2012/116 full version (no DOI); title, year and first author match the published IEEE S&P 2012 version, whose DOI OpenAlex confirms. Abstract read in OpenAlex."
+    },
+    {
+      "doi": "10.1007/978-3-642-34961-4_38",
+      "title": "How Not to Prove Yourself: Pitfalls of the Fiat-Shamir Heuristic and Applications to Helios",
+      "authors": [
+        "David Bernhard",
+        "Olivier Pereira",
+        "Bogdan Warinschi"
+      ],
+      "year": 2012,
+      "venue": "Advances in Cryptology – ASIACRYPT 2012",
+      "publisher": "Springer Berlin Heidelberg",
+      "pages": "626-643",
+      "catalogId": "EP2016-0771",
+      "citation": "David Bernhard, Olivier Pereira, Bogdan Warinschi. How Not to Prove Yourself: Pitfalls of the Fiat-Shamir Heuristic and Applications to Helios. ASIACRYPT 2012, LNCS 7658, pp. 626–643, 2012.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-34961-4_38",
+      "catalogIdentityStatus": "Title, first author and DOI match catalog row EP2016-0771, whose year 2016 is the IACR ePrint posting (2016/771); OpenAlex gives 2012, the ASIACRYPT 2012 proceedings. OpenAlex holds no abstract for this work; the note follows the title and the sections (§3, Appendix B) the lab already cites and implements."
     }
   ],
   "catalogSelection": {
@@ -131,6 +202,30 @@
         "catalogReviewStatusAtCheck": "Not reviewed",
         "identityStatus": "Exact title and DOI matched to the current Master Catalog on 2026-12-22. Work/edition identity only; no PDF byte-equivalence claim.",
         "selectionReason": "Foundational homomorphic election construction combining encrypted votes with validity proofs. Read it as the multi-authority extension and construction context; this lab uses a single trustee and does not implement the complete published scheme."
+      },
+      {
+        "doi": "10.1007/3-540-48658-5_19",
+        "catalogId": "CL14904",
+        "identityStatus": "Title and DOI match catalog row CL14904, which carries no year or authors. OpenAlex lists the DOI record with publication_year 2007 and pages 174-187; the year here follows the CRYPTO ’94 proceedings. The abstract was read from the OpenAlex record of the 1995 report version (no DOI), since the DOI record has none.",
+        "selectionReason": "Shows how a prover can prove she knows the solution to some of several problem instances without revealing which; this OR composition is what lets the 0/1 proof in Cast a ballot show that a ballot encrypts 0 or 1 without saying which."
+      },
+      {
+        "doi": "10.1109/msp.2015.54",
+        "catalogId": "CL30758",
+        "identityStatus": "Title, year, first author and DOI match catalog row CL30758 and OpenAlex; abstract read in OpenAlex.",
+        "selectionReason": "A short overview of end-to-end verifiability, in which voters audit what the system publishes instead of trusting that it behaved correctly, and of its use in real elections; background for the three checks of Why verifiable."
+      },
+      {
+        "doi": "10.1109/SP.2012.32",
+        "catalogId": "EP2012-0116",
+        "identityStatus": "Catalog row EP2012-0116 is the IACR ePrint 2012/116 full version (no DOI); title, year and first author match the published IEEE S&P 2012 version, whose DOI OpenAlex confirms. Abstract read in OpenAlex.",
+        "selectionReason": "Voting machines give different voters the same receipt, so the authorities can replace the spare ballots without being detected; the paper applies it to a Helios variant, and it is the attack of the Clash attack exhibit and of the lab's negative claim."
+      },
+      {
+        "doi": "10.1007/978-3-642-34961-4_38",
+        "catalogId": "EP2016-0771",
+        "identityStatus": "Title, first author and DOI match catalog row EP2016-0771, whose year 2016 is the IACR ePrint posting (2016/771); OpenAlex gives 2012, the ASIACRYPT 2012 proceedings. OpenAlex holds no abstract for this work; the note follows the title and the sections (§3, Appendix B) the lab already cites and implements.",
+        "selectionReason": "Shows what goes wrong in Helios when the Fiat–Shamir hash leaves out the statement being proved; its §3 is the forgery of the Weak Fiat–Shamir exhibit, and its Appendix B is the 0/1 proof this lab transcribes for Cast a ballot."
       }
     ]
   },
