@@ -296,7 +296,9 @@ function explain(one: Voter, alarms: Alarms): string {
   const tally = alarms.tally
     ? 'the trustee’s product is not the product of the ballots on the board'
     : `the trustee’s product fits the board${one.board_change === 'none' ? '' : ', although the board was changed'}`;
-  return `Cast check: ${said('cast')}, ${cast}. Audit: ${said('audit')}, ${audit}. Tracker: ${said('tracker')}, ${lookup}. Tally check: ${said('tally')}, ${tally}.`;
+  // The panel shortens a long list of what the program received, so the facts stand here too.
+  const facts = Object.entries(one).map(([name, value]) => `${name} = ${value === true ? 'True' : value === false ? 'False' : value}`).join(', ');
+  return `The facts were: ${facts}. Cast check: ${said('cast')}, ${cast}. Audit: ${said('audit')}, ${audit}. Tracker: ${said('tracker')}, ${lookup}. Tally check: ${said('tally')}, ${tally}.`;
 }
 
 /** One fresh game for the browser Challenge. */

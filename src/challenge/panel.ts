@@ -93,7 +93,7 @@ export function mountScenarioPanel<A>(panel: HTMLElement, options: ScenarioPanel
     rules: options.rules,
     runtimeHint:
       'Every game starts your program again from the beginning, with a new scenario. Your Python runs inside this page, in a separate worker. A program that needs more than 4 seconds for one game is stopped, and the next run starts clean.',
-    traceHint: 'This shows what your program received and whether its predictions were right. If one was wrong, you also read what really happened.',
+    traceHint: 'This shows whether the predictions of your program were right, and what it received. A long list is shortened there. If a prediction was wrong, you read the facts of that case and what really happened.',
     languages: ['python'],
     classroom: { title: 'A classroom experiment', ...options.classroom },
     defaultTrials: 10,

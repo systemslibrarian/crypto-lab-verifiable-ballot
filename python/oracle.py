@@ -317,7 +317,8 @@ def explain(one, alarms):
         tally = "the trustee's product is not the product of the ballots on the board"
     else:
         tally = "the trustee's product fits the board" + (", although the board was changed" if changed else "")
-    return (f"Cast check: {said['cast']}, {cast}. Audit: {said['audit']}, {audit}. "
+    facts = ", ".join(f"{name} = {value}" for name, value in one.items())
+    return (f"The facts were: {facts}. Cast check: {said['cast']}, {cast}. Audit: {said['audit']}, {audit}. "
             f"Tracker: {said['tracker']}, {found}. Tally check: {said['tally']}, {tally}.")
 
 

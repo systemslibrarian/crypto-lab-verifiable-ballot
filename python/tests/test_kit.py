@@ -73,7 +73,10 @@ class VerifiableBallotTests(FrameChecks, unittest.TestCase):
         self.assertEqual(self.program()(run_game.open_oracle(oracle.create_game(self.EXERCISE, voters))[0]), [one["alarms"] for one in KNOWN])
         election = oracle.new_election()
         for facts, one in zip(voters, KNOWN):
-            self.assertEqual(oracle.follow(facts, election).answer, one["alarms"], one["why"])
+            outcome = oracle.follow(facts, election)
+            self.assertEqual(outcome.answer, one["alarms"], one["why"])
+            for name, value in facts.items():
+                self.assertIn(f"{name} = {value}", outcome.why)
 
     def test_the_real_checks_agree_with_the_reasoning_for_every_story(self):
         election, stories = oracle.new_election(), list(oracle.every_voter())

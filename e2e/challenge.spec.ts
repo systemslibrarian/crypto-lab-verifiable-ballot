@@ -47,6 +47,8 @@ test.describe('Python Challenge, this lab', () => {
     await page.goto('./#challenge');
     expect(await wins(page, EXERCISES[0]!.control, 10)).toBe(0);
     await expect(page.locator('#student-trial')).toContainText(/Cast check: (no )?alarm, .* Audit: (no )?alarm, .* Tracker: (no )?alarm, .* Tally check: (no )?alarm, /);
+    // The box below shortens a long list, so the facts about the wrong voter stand in the sentence.
+    await expect(page.locator('#student-trial')).toContainText(/The facts were: voter_wants = [01], audited_ballot_holds = [01], cast_ballot_holds = [012], same_ballot_as_another_voter = (True|False), board_change = \w+, change_time = \w+, trustee_counts = \w+\./);
     const received = page.getByRole('region', { name: 'What your program received' });
     await expect(received).toContainText('audited_ballot_holds');
     await expect(received).toHaveAttribute('tabindex', '0');

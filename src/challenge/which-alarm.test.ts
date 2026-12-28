@@ -64,6 +64,9 @@ describe('Which-alarm Challenge', () => {
       for (const [place, check] of ['Cast check', 'Audit', 'Tracker', 'Tally check'].entries()) {
         expect(outcome.why).toContain(`${check}: ${one.alarms[CHECKS[place]!] ? 'alarm' : 'no alarm'}, `);
       }
+      for (const [name, value] of Object.entries(facts(one))) {
+        expect(outcome.why).toContain(`${name} = ${typeof value === 'boolean' ? (value ? 'True' : 'False') : value}`);
+      }
     }
     // The first voter is honest all the way: 1 from this voter and 1 from another one.
     expect(follow(facts(known[0]!), others).evidence).toMatchObject({ yes_votes_published: 2, yes_votes_wanted: 2 });
@@ -93,7 +96,7 @@ describe('Which-alarm Challenge', () => {
       const careless = createWhichAlarmGame(voters);
       const lost = await careless.finish(careless.parseResult(predict(info, true)));
       expect(lost.won).toBe(false);
-      expect(lost.detail).toMatch(/^Your program predicted (no alarm at all|an alarm from .+)\. Cast check: .+ Audit: .+ Tracker: .+ Tally check: .+\. \d+ of 16 predictions were right\.$/);
+      expect(lost.detail).toMatch(/^Your program predicted (no alarm at all|an alarm from .+)\. The facts were: voter_wants = [01], .+, trustee_counts = \w+\. Cast check: .+ Audit: .+ Tracker: .+ Tally check: .+\. \d+ of 16 predictions were right\.$/);
     }
   }, 60_000);
 
