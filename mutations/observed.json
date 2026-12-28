@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-11-23T17:06:24.367Z",
-  "baselineBundle": "36ef9b0c732bec845a3d4cdd0ba8b5f6",
+  "ranAt": "2026-12-28T01:22:52.230Z",
+  "baselineBundle": "1369bb3cf08113795b2f5c95da256669",
   "restoredBundleMatches": true,
   "killed": 15,
   "total": 15,
@@ -58,7 +58,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:137:3 › displayed claims › the negative claim: every check passed and a vote is missing (5.9s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:145:3 › displayed claims › the negative claim: every check passed and a vote is missing (5.4s)"
     },
     {
       "id": "M06",
@@ -69,7 +69,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:137:3 › displayed claims › the negative claim: every check passed and a vote is missing (825ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:145:3 › displayed claims › the negative claim: every check passed and a vote is missing (328ms)"
     },
     {
       "id": "M07",
@@ -80,7 +80,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:77:3 › displayed claims › changing the choice retires the shown ballot, and the page says it did (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:77:3 › displayed claims › changing the choice retires the shown ballot, and the page says it did (5.3s)"
     },
     {
       "id": "M08",
@@ -91,7 +91,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:119:3 › displayed claims › changing the device retires the prepared ballot, and the page says it did (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:123:3 › displayed claims › changing the device retires the prepared ballot, and the page says it did (5.3s)"
     },
     {
       "id": "M09",
@@ -157,7 +157,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:48:3 › displayed claims › a cast ballot: the five equations re-checked here, and the tracker is SHA-256 of the printed ballot (727ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:48:3 › displayed claims › a cast ballot: the five equations re-checked here, and the tracker is SHA-256 of the printed ballot (353ms)"
     },
     {
       "id": "M15",
@@ -168,7 +168,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:26:3 › no WCAG A/AA violations in dark theme (1.6s)"
+      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:26:3 › no WCAG A/AA violations in dark theme (590ms)"
     }
   ]
 }

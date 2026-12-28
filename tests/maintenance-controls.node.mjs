@@ -108,6 +108,9 @@ test('browser claims pin the headline, retirement and the negative claim', () =>
 test('the production build enforces maintenance controls', () => {
   assert.equal(packageJson.scripts['test:maintenance'], 'node --test tests/maintenance-controls.node.mjs');
   assert.match(packageJson.scripts.build, /npm run test:maintenance/);
+  // Vitest colours its summary through a pipe; the runner must strip that from every output it returns.
+  const outputs = readFileSync(new URL('scripts/mutate.mjs', root), 'utf8').match(/ok: (?:true|false), out: \w*/g);
+  assert.deepEqual(outputs, ['ok: true, out: stripVTControlCharacters', 'ok: false, out: stripVTControlCharacters']);
 });
 
 test('the auto-merge path reads the bump type from the pull request and fails closed', async () => {
