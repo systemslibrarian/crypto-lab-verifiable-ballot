@@ -104,8 +104,16 @@ test.describe('Python Challenge, this lab', () => {
     await page.goto('./', { waitUntil: 'networkidle' });
     await expect(page.locator('#challenge')).toBeEmpty();
     expect(requested).toEqual([]);
+    // The shared stylesheet comes with the panel, and the link under the title must not need it.
+    const callout = () => page.locator('.challenge-callout').evaluate((node) => {
+      const { padding, margin, border, borderRadius, backgroundColor, height } = getComputedStyle(node);
+      return { padding, margin, border, borderRadius, backgroundColor, height };
+    });
+    const before = await callout();
+    expect(parseFloat(before.padding)).toBeGreaterThan(8);
     await page.getByRole('tab', { name: 'Challenge', exact: true }).click();
     await expect(page.locator('#challenge h2')).toHaveCount(1);
+    expect(await callout()).toEqual(before);
     expect(requested.length).toBeGreaterThan(0);
 
     const offline = await context.newPage();
