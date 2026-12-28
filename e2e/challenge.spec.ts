@@ -18,10 +18,10 @@ const LAB = {
   misuse: [
     { body: "return scenario.info(1)", says: /nothing between the parentheses/ },
     { body: "return [bool(scenario.info()) for _ in range(9)]", says: /at most 8 calls/ },
-    { body: "return True", says: /must return a list of 6 predictions, one for each voter/ },
-    { body: "return [True, False]", says: /must return exactly 6 predictions, one for each voter, but the list has 2/ },
-    { body: "return [True] * 6", says: /Item 0 of your list is not a dictionary with True or False/ },
-    { body: "return [{\"cast\": True, \"audit\": False, \"tracker\": False}] * 6", says: /Item 0 of your list is not a dictionary with True or False/ },
+    { body: "return True", says: /must return a list of 16 predictions, one for each voter/ },
+    { body: "return [True, False]", says: /must return exactly 16 predictions, one for each voter, but the list has 2/ },
+    { body: "return [True] * 16", says: /Item 0 of your list is not a dictionary with True or False/ },
+    { body: "return [{\"cast\": True, \"audit\": False, \"tracker\": False}] * 16", says: /Item 0 of your list is not a dictionary with True or False/ },
   ],
 };
 
@@ -36,7 +36,7 @@ const EXERCISES = [
     starter: program('starters/which_alarm.py'),
     solution: SOLUTION,
     control: SOLUTION.replace(PART, "voter[\"cast_ballot_holds\"] !="),
-    controlSays: /The prediction for voter [1-6] was wrong/,
+    controlSays: /The prediction for voter \d+ was wrong/,
   },
 ];
 
@@ -51,7 +51,7 @@ test.describe('Python Challenge, this lab', () => {
     await expect(received).toContainText('audited_ballot_holds');
     await expect(received).toHaveAttribute('tabindex', '0');
     await page.locator('#student-python-reference summary').click();
-    await expect(page.locator('#student-python-reference')).toContainText('predict(scenario) returns a list of 6 dictionaries');
+    await expect(page.locator('#student-python-reference')).toContainText('predict(scenario) returns a list of 16 dictionaries');
   });
 
   test('the Challenge is the last tab, and it opens from the strip and from the link under the title', async ({ page }) => {
@@ -68,6 +68,60 @@ test.describe('Python Challenge, this lab', () => {
     await page.locator('#tab-challenge').click();
     await expect(page.locator('main > [role="tabpanel"]:not([hidden])')).toHaveCount(1);
     await expect(page.locator('#student-code')).toHaveValue(EXERCISES[0]!.solution);
+  });
+
+  test('the address follows the tab, also from the keyboard, and older links open it', async ({ page }) => {
+    await page.goto('./');
+    const challenge = page.getByRole('tab', { name: 'Challenge', exact: true });
+    const intro = page.getByRole('tab', { name: 'Why verifiable' });
+    await challenge.click();
+    await expect(page).toHaveURL(/#challenge$/);
+    await page.reload();
+    await expect(challenge).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('tab', { name: 'Scope & sources' }).click();
+    await expect(page).not.toHaveURL(/#/);
+    await page.reload();
+    await expect(intro).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#challenge')).toBeEmpty();
+
+    await intro.press('End');
+    await expect(challenge).toBeFocused();
+    await expect(challenge).toHaveAttribute('aria-selected', 'true');
+    await expect(page).toHaveURL(/#challenge$/);
+    await challenge.press('Home');
+    await expect(intro).toHaveAttribute('aria-selected', 'true');
+    await expect(page).not.toHaveURL(/#/);
+    await page.evaluate(() => { location.hash = '#student-adversary'; });
+    await expect(page).toHaveURL(/#challenge$/);
+    await expect(challenge).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#challenge h2')).toHaveCount(1);
+  });
+
+  test('the panel loads only with its tab, and it says so when its file cannot be loaded', async ({ page, context }) => {
+    const file = /student-challenge-[^/]*\.js$/;
+    const requested: string[] = [];
+    page.on('request', (request) => { if (file.test(request.url())) requested.push(request.url()); });
+    await page.goto('./', { waitUntil: 'networkidle' });
+    await expect(page.locator('#challenge')).toBeEmpty();
+    expect(requested).toEqual([]);
+    await page.getByRole('tab', { name: 'Challenge', exact: true }).click();
+    await expect(page.locator('#challenge h2')).toHaveCount(1);
+    expect(requested.length).toBeGreaterThan(0);
+
+    const offline = await context.newPage();
+    await offline.route(file, (route) => route.abort());
+    await offline.goto('./#challenge');
+    await expect(offline.getByRole('alert')).toHaveText('The Challenge could not be loaded. Check your connection, then reload the page.');
+    await expect(offline.locator('#panel-challenge')).toBeVisible();
+    await offline.close();
+  });
+
+  test('two signs such as != are not joined into one', async ({ page }) => {
+    await page.goto('./#challenge');
+    await page.locator('#student-worked summary').click();
+    for (const part of ['#student-code', '#student-worked-code']) {
+      expect(await page.locator(part).evaluate((node) => getComputedStyle(node).fontVariantLigatures), part).toBe('none');
+    }
   });
 
   test('nothing covers the panel, on a wide screen and on a phone', async ({ page }) => {

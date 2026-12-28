@@ -53,7 +53,7 @@ The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-verifiable-b
 
 | The program receives | It must return |
 | --- | --- |
-| the facts about six voters: what the voter wants, what the device put into the audited ballot and into the cast ballot, whether another voter has the same ballot, what the board changed and when, and which ballots the trustee multiplied | a list of six dictionaries, each with `True` or `False` for `cast`, `audit`, `tracker` and `tally`. `True` means that the check raises the alarm |
+| the facts about 16 voters: what the voter wants, what the device put into the audited ballot and into the cast ballot, whether another voter has the same ballot, what the board changed and when, and which ballots the trustee multiplied | a list of 16 dictionaries, each with `True` or `False` for `cast`, `audit`, `tracker` and `tally`. `True` means that the check raises the alarm |
 
 A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then makes the ballots with `prepare`, changes the board, and runs its own checks: the 0/1 proof when the board admits the ballot, `auditCheck`, the tracker lookup and `verifyTally`.
 
@@ -62,13 +62,14 @@ A game is won only when all answers agree with the lab. The lab computes no outc
 | The worked solution | every game | It asks what each check looks at, and at which moment. |
 | The starter, which says that nobody ever notices anything | none | Every check raises the alarm for at least one voter of every game. |
 | A program that believes that the audit speaks about the ballot that was cast | none | In every game at least one device is honest for the audit and cheats afterwards. |
-| Any other common half-right rule for one check, with the other three right | none | Every game has a voter for whom that rule is wrong. The tests try 24 such rules. |
-| Three checks right and a fair coin for the fourth | 1 in 64 | Six voters, so six coins must be right. |
-| The best fixed list of answers | about 1 in 95,000 | Computed exactly over all possible lists of answers. |
+| A near miss: one condition of one rule is missing, added or exchanged, and everything else is right | none | The voters are drawn so that every game has one for whom that rule is wrong. The tests try all 466 near misses, and also 31 half-right rules written out by hand. |
+| A rule that is wrong only in a rarer case, which takes two conditions or more to describe | some games | No game can hold every case. One good run is not a proof that a rule is right. |
+| Three checks right and a fair coin for the fourth | 1 in 65,536 | Sixteen voters, so 16 coins must be right. |
+| Any fixed list of answers | less than 1 in 30 million | The voters stand in random order, and the answers of every game have more than 30 million different orders. |
 
 The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. A right program never loses by bad luck: the checks have fixed outcomes.
 
-The rules of the game are in `src/challenge/which-alarm.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+A condition is about one fact, such as "the ballot was replaced", or it compares the voter's choice and the two ballots. The 18 conditions and the rules of the game are in `src/challenge/which-alarm.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
 
 **Python kit.** The panel links to `verifiable-ballot-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. One difference from the page: it uses a smaller group, because Python would need about a second for every game in the page's group. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
@@ -111,12 +112,12 @@ npm run test:mutations
 
 The Challenge adds:
 
-- 12 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
-- 16 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
-- 14 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- 13 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
+- 17 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
+- 17 browser tests that run real Python in the page, with an axe check of the finished panel at three widths. The accessibility gate drives the Challenge too, with a finished batch, a lost game and a stopped run.
 - `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
-The size budget counts the Challenge apart: 35 kB of JavaScript for the lab itself, as before, and an own limit for the shared student workspace, which loads after the first panel. Pyodide loads only after the first run.
+The size budget counts the Challenge apart: 35 kB of JavaScript for the lab itself, as before, and an own limit for the shared student workspace, which loads when its tab first opens. Pyodide loads only after the first run.
 
 ## Claim-to-evidence table
 

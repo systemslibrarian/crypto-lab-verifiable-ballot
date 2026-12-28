@@ -6,7 +6,7 @@ on your own computer. You need Python 3.10 or newer. There is nothing to install
 
 ## Start here
 
-1. Open `starters/which_alarm.py` and read it. It prints the facts about the six voters of each game.
+1. Open `starters/which_alarm.py` and read it. It prints the facts about the first four of the 16 voters of each game.
 2. Run it. It says that nobody ever notices anything, so it wins no games yet.
 
    ```sh
@@ -19,7 +19,7 @@ On Windows, type `py` instead of `python3`.
 
 ## The exercise
 
-Six voters use a voting system with encrypted ballots. Each of them is a separate story in the same small
+Sixteen voters use a voting system with encrypted ballots. Each of them is a separate story in the same small
 election, next to two other voters. The device, the board or the trustee may cheat. Which of the four
 checks raises the alarm?
 
@@ -30,7 +30,7 @@ checks raises the alarm?
 4. The trustee multiplies ballots and publishes the count with a proof. Anybody can compare it with the
    board as it is at the count.
 
-`scenario.info()` returns a dictionary with one entry, `voters`: a list of six dictionaries.
+`scenario.info()` returns a dictionary with one entry, `voters`: a list of 16 dictionaries.
 
 | Name | Value |
 | --- | --- |
@@ -42,7 +42,7 @@ checks raises the alarm?
 | `change_time` | `"never"`, `"before_lookup"` or `"after_lookup"`, which is before the count |
 | `trustee_counts` | the ballots that the trustee multiplies: `"board_at_count"`, `"board_at_lookup"` or `"all_but_one"`, which is the board at the count without one ballot |
 
-`predict(scenario)` must return a list of six dictionaries, in the order of the voters. Each one has
+`predict(scenario)` must return a list of 16 dictionaries, in the order of the voters. Each one has
 `True` or `False` for these four checks. `True` means that the check raises the alarm.
 
 | Name | The check |
@@ -52,8 +52,11 @@ checks raises the alarm?
 | `tracker` | is a ballot with this tracker on the board at the lookup? |
 | `tally` | is the published count the count of the ballots on the board? |
 
-You win a game when all six dictionaries are right. The best fixed list of answers wins about 1 game in
-95000. Every game also has at least one voter for whom each common half-right rule is wrong.
+You win a game when all 16 dictionaries are right. No fixed list of answers wins more than 1 game in 30
+million. The voters are drawn so that a near miss loses every game. A near miss is a program in which one
+condition in one rule is missing, added or exchanged. A condition is about one fact, such as "the ballot was
+replaced", or it compares the voter's choice and the two ballots. A rule that is wrong only in a rarer case,
+which takes two conditions or more to describe, can still win some games. So one good run is not a proof.
 
 You may call `scenario.info()` up to 8 times per game. `run_game.py` prints what happened in each
 game, then your success rate with a 95% interval. Add `--trials 20` to play more games.
@@ -61,6 +64,11 @@ game, then your success rate with a 95% interval. Add `--trials 20` to play more
 As on the page, your program runs in its own Python process and gets only the methods of the scenario.
 The checks run only after your answer is in. Your program may use 4 seconds for each game. An error, a
 broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+
+The separate process keeps your program away from the game that is being played. It does not hide the kit
+itself: all files are open, and a program that imports `oracle.py` can call the function `expected`, which
+knows the answers. That wins every game and shows nothing. If you hand in your program, it must use only
+what `scenario.info()` returns.
 
 ## One difference from the page
 

@@ -1,4 +1,4 @@
-"""The Verifiable Ballot game: six voters, four checks, and somebody who may have cheated.
+"""The Verifiable Ballot game: 16 voters, four checks, and somebody who may have cheated.
 
 Your job is to predict which checks raise the alarm.
 
@@ -13,7 +13,7 @@ from hashlib import sha256
 from labkit.scenario import Game, Outcome, Round, Rules
 
 EXERCISES = ("which-alarm",)
-VOTERS = 6
+VOTERS = 16
 CHECKS = ("cast", "audit", "tracker", "tally")
 SHAPE = 'a dictionary with True or False for "cast", "audit", "tracker" and "tally". True means that the check raises the alarm.'
 
@@ -142,56 +142,115 @@ def every_voter():
                                    "trustee_counts": trustee}
 
 
+# The conditions that a rule for a check can be made of: every value of every fact, and the comparisons of the
+# voter's choice and the two ballots.
+CONDITIONS = {
+    "the voter wants 1": lambda one: one["voter_wants"] == 1,
+    "the audited ballot holds 1": lambda one: one["audited_ballot_holds"] == 1,
+    "the cast ballot holds 0": lambda one: one["cast_ballot_holds"] == 0,
+    "the cast ballot holds 1": lambda one: one["cast_ballot_holds"] == 1,
+    "the cast ballot holds 2": lambda one: one["cast_ballot_holds"] == 2,
+    "the cast ballot holds the other vote": lambda one: one["cast_ballot_holds"] == 1 - one["voter_wants"],
+    "the cast ballot does not hold the choice": lambda one: one["cast_ballot_holds"] != one["voter_wants"],
+    "the audited ballot does not hold the choice": lambda one: one["audited_ballot_holds"] != one["voter_wants"],
+    "the two ballots hold different votes": lambda one: one["audited_ballot_holds"] != one["cast_ballot_holds"],
+    "another voter has the same ballot": lambda one: one["same_ballot_as_another_voter"],
+    "the board was changed": lambda one: one["board_change"] != "none",
+    "the ballot was removed": lambda one: one["board_change"] == "removed",
+    "the ballot was replaced": lambda one: one["board_change"] == "replaced",
+    "the change came before the lookup": lambda one: one["change_time"] == "before_lookup",
+    "the change came after the lookup": lambda one: one["change_time"] == "after_lookup",
+    "the trustee counts the board": lambda one: one["trustee_counts"] == "board_at_count",
+    "the trustee counts an old copy": lambda one: one["trustee_counts"] == "board_at_lookup",
+    "the trustee leaves one ballot out": lambda one: one["trustee_counts"] == "all_but_one",
+}
+
+# The right rules. A rule is a list of cases, and the alarm is raised in any one of them. A case is a list
+# of conditions, and it applies when all of them are as stated: True, or False for the opposite. The game
+# uses these rules only to draw the voters, never to judge.
+RIGHT = {
+    "cast": [[("the cast ballot holds 2", True)]],
+    "audit": [[("the audited ballot does not hold the choice", True)]],
+    "tracker": [[("the cast ballot holds 2", True)],
+                [("the change came before the lookup", True), ("another voter has the same ballot", False)]],
+    "tally": [[("the trustee leaves one ballot out", True)],
+              [("the trustee counts an old copy", True), ("the change came after the lookup", True)]],
+}
+
+
+def raises(rule, one):
+    return any(all(CONDITIONS[name](one) is holds for name, holds in case) for case in rule)
+
+
 def expected(one):
-    """The four answers by reasoning. The game uses them only to draw the voters, never to judge."""
-    refused, late = one["cast_ballot_holds"] == 2, one["change_time"] == "after_lookup"
-    return (refused,
-            one["audited_ballot_holds"] != one["voter_wants"],
-            refused or (one["change_time"] == "before_lookup" and not one["same_ballot_as_another_voter"]),
-            one["trustee_counts"] == "all_but_one" or (one["trustee_counts"] == "board_at_lookup" and late))
+    """The four answers by reasoning."""
+    return tuple(raises(RIGHT[check], one) for check in CHECKS)
 
 
-def lessons(one):
-    """Which careless rules give a wrong answer for this voter. Every game holds all of these lessons."""
-    _, audit, tracker_alarm, tally = expected(one)
-    wants, cast, same = one["voter_wants"], one["cast_ballot_holds"], one["same_ballot_as_another_voter"]
-    change, trustee = one["board_change"], one["trustee_counts"]
-    before, after = one["change_time"] == "before_lookup", one["change_time"] == "after_lookup"
-    old_copy = trustee == "board_at_lookup"
-    return (
-        not audit and cast != wants,                      # a good audit says nothing about the ballot that was cast
-        audit,                                            # an audit can raise the alarm
-        cast == 1 - wants and not tracker_alarm,          # a changed vote that the voter still finds on the board
-        cast == 1 - wants and not tally,                  # a changed vote in a count that fits
-        cast == 2 and old_copy,                           # a refused ballot was never on the board
-        before and same,                                  # the copy of another voter hides the loss
-        before and not same and change == "replaced",     # a replaced ballot has another tracker
-        after and not same,                               # the lookup came too early
-        change != "none" and not tally,                   # a count can fit a board that was changed
-        after and old_copy and change == "replaced",      # the trustee multiplied what is no longer there
-        after and trustee == "board_at_count",            # a late change that the trustee follows
-        old_copy and not after,                           # an old copy of an unchanged board is still right
-        trustee == "all_but_one",                         # a ballot left out of the product
-        change == "removed",
-    )
+def near_misses(check):
+    """Every rule that is one step away from the right one.
+
+    Always quiet, always an alarm, one case missing or added, or one condition of a case missing, added
+    or exchanged. Two more rules need two conditions: a copy that hides only a removal, or only a replacement.
+    """
+    right, tests = RIGHT[check], [(name, holds) for name in CONDITIONS for holds in (True, False)]
+    rules = [[], [[]]] + [[*right, [test]] for test in tests]
+    for place, case in enumerate(right):
+        before, after = right[:place], right[place + 1:]
+        rules.append([*before, *after])
+        rules += [[*before, [*case, test], *after] for test in tests]
+        for spot in range(len(case)):
+            others = case[:spot] + case[spot + 1:]
+            if others:
+                rules.append([*before, others, *after])
+            rules += [[*before, [*others, test], *after] for test in tests]
+    if check == "tracker":
+        rules += [[*right, [("the change came before the lookup", True), (kind, True)]]
+                  for kind in ("the ballot was removed", "the ballot was replaced")]
+    return rules
 
 
-STORIES = {}
-for _one in every_voter():
-    STORIES.setdefault(expected(_one), []).append((_one, sum(1 << bit for bit, true in enumerate(lessons(_one)) if true)))
-ANSWERS = list(STORIES)  # the 12 possible answers for one voter
-ALL_LESSONS = (1 << len(lessons(_one))) - 1
+STORIES = list(every_voter())
+
+
+def find_lessons():
+    """The lessons of the game: for each near miss, the stories that show it to be wrong.
+
+    A set that contains a smaller one is left out, because a story from the smaller set shows both. The
+    rarest lessons come first.
+    """
+    true = {name: frozenset(place for place, one in enumerate(STORIES) if holds(one)) for name, holds in CONDITIONS.items()}
+    everybody = frozenset(range(len(STORIES)))
+
+    def alarms(rule):
+        return frozenset().union(*(everybody.intersection(*(true[name] if holds else everybody - true[name] for name, holds in case))
+                                   for case in rule))
+
+    found = {alarms(rule) ^ alarms(RIGHT[check]) for check in CHECKS for rule in near_misses(check)} - {frozenset()}
+    kept = []
+    for lesson in sorted(found, key=len):
+        if not any(smaller <= lesson for smaller in kept):
+            kept.append(lesson)
+    return kept
+
+
+LESSONS = find_lessons()
 
 
 def draw_voters():
-    """Draw an answer for each voter, all 12 equally likely, then a story with that answer. Keep a game that holds every lesson."""
+    """Draw voters until every lesson is in the game, so that every near miss loses.
+
+    Each voter is a random story for the rarest lesson that is still missing, or any story when none is.
+    """
     while True:
-        drawn = [secrets.choice(STORIES[secrets.choice(ANSWERS)]) for _ in range(VOTERS)]
-        held = 0
-        for _, mask in drawn:
-            held |= mask
-        if held == ALL_LESSONS:
-            return [dict(one) for one, _ in drawn]
+        drawn, missing = [], LESSONS
+        while len(drawn) < VOTERS:
+            place = secrets.choice(sorted(missing[0])) if missing else secrets.randbelow(len(STORIES))
+            drawn.append(place)
+            missing = [lesson for lesson in missing if place not in lesson]
+        if not missing:
+            secrets.SystemRandom().shuffle(drawn)
+            return [dict(STORIES[place]) for place in drawn]
 
 
 # ---------- Running it ----------
