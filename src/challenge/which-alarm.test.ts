@@ -131,6 +131,34 @@ describe('Which-alarm Challenge', () => {
     }
   }, 30_000);
 
+  it('puts the voters of a game into random order, so that no place says anything about the answer', () => {
+    const games = 3000;
+    const kinds = new Map<string, number[]>();
+    const alike: number[] = [];
+    for (let draw = 0; draw < games; draw += 1) {
+      const answers = drawVoters().map((one) => JSON.stringify(expected(one)));
+      answers.forEach((answer, place) => {
+        const seen = kinds.get(answer) ?? new Array<number>(VOTERS).fill(0);
+        seen[place]! += 1;
+        kinds.set(answer, seen);
+      });
+      let pair = 0;
+      for (let one = 0; one < VOTERS; one += 1) {
+        for (let two = one + 1; two < VOTERS; two += 1, pair += 1) alike[pair] = (alike[pair] ?? 0) + Number(answers[one] === answers[two]);
+      }
+    }
+    // Every kind of answer is equally frequent at every place, and every two places agree equally often.
+    // The bound is six standard deviations, so a fair order fails only a few times in a million runs.
+    const even = (counts: number[], what: string): void => {
+      const mean = counts.reduce((sum, count) => sum + count, 0) / counts.length;
+      for (const count of counts) expect(Math.abs(count - mean), what).toBeLessThan(6 * Math.sqrt(mean * (1 - mean / games)));
+    };
+    expect(kinds.size).toBe(12);
+    for (const [answer, counts] of kinds) even(counts, answer);
+    expect(alike).toHaveLength(120);
+    even(alike, 'two places');
+  }, 30_000);
+
   it('knows every condition about one fact, so that no value of a fact is forgotten', () => {
     const stories = everyVoter();
     const pattern = (test: (one: Voter) => boolean): string => stories.map((one) => Number(test(one))).join('');

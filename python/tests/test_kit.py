@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from itertools import combinations
 
 from kit_checks import ROOT, FrameChecks, oracle, run_game
 
@@ -103,6 +104,22 @@ class VerifiableBallotTests(FrameChecks, unittest.TestCase):
             drawn = {stories.index(one) for one in oracle.draw_voters()}
             for (check, shown), rule in wrong.items():
                 self.assertFalse(drawn.isdisjoint(shown), (check, rule))
+
+    def test_the_voters_stand_in_random_order(self):
+        games, places = 1000, range(oracle.VOTERS)
+        kinds, alike = {}, dict.fromkeys(combinations(places, 2), 0)
+        for _ in range(games):
+            answers = [oracle.expected(one) for one in oracle.draw_voters()]
+            for place, answer in enumerate(answers):
+                kinds.setdefault(answer, [0] * oracle.VOTERS)[place] += 1
+            for one, two in alike:
+                alike[one, two] += answers[one] == answers[two]
+        # Every kind of answer is equally frequent at every place, and every two places agree equally often.
+        # The bound is six standard deviations, so a fair order fails only a few times in a million runs.
+        self.assertEqual(len(kinds), 12)
+        for counts in (*kinds.values(), [*alike.values()]):
+            mean = sum(counts) / len(counts)
+            self.assertLess(max(abs(count - mean) for count in counts), 6 * (mean * (1 - mean / games)) ** 0.5)
 
     def test_one_wrong_check_is_enough_to_lose(self):
         voters = [{name: one[name] for name in FACTS} for one in KNOWN[:6]]

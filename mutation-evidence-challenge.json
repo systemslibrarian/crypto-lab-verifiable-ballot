@@ -1,38 +1,44 @@
 {
-  "recordedAt": "2026-12-28T18:50:35.457Z",
+  "recordedAt": "2026-12-28T21:08:01.196Z",
   "testFile": "src/challenge",
   "sourceSha256": "18975c3ed69afbce361b4c0ef33ce314777a910d406b66c43ca4c5e9d532d8c2",
-  "baselineArtifactSha256": "17eb1aca8ec59a8b5309d890953b52209ac7e860cce775b5b97a544c09aba416",
-  "restoredArtifactSha256": "17eb1aca8ec59a8b5309d890953b52209ac7e860cce775b5b97a544c09aba416",
+  "baselineArtifactSha256": "2dd832391ba8999fde20b64965fd36fefcb7eb2187621ee62d93d1f2f24b70e3",
+  "restoredArtifactSha256": "2dd832391ba8999fde20b64965fd36fefcb7eb2187621ee62d93d1f2f24b70e3",
   "mutations": [
     {
       "name": "a game with a wrong prediction is won",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "c62109501a3326f601ff21ddbf9773f81cce82ce3e64c16d19d13007552616de",
+      "artifactSha256": "026cf5db8f42db43a67124133cfb5e0cd4ab7164589bacbbb9831724496465b2",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "a wrong prediction counts as right",
       "file": "src/challenge/which-alarm.ts",
-      "artifactSha256": "d33c47a8e110464e028de2bace3ec6f70c73fca52b173451fb698155c7b2e490",
+      "artifactSha256": "bb92fd663cc5d7a57924ee6659b5e4d96d547be86b10d938bb65d5a1449c1ab9",
       "failedTest": "counts a voter as right only when all four checks are right, and refuses other items"
+    },
+    {
+      "name": "the voters stand in the order in which they were drawn",
+      "file": "src/challenge/which-alarm.ts",
+      "artifactSha256": "81d6697842cba161ae92029bc2b47211c99e82879d70681a3dd30a0b15f5d10c",
+      "failedTest": "puts the voters of a game into random order, so that no place says anything about the answer"
     },
     {
       "name": "the voter looks up the tracker after the late change",
       "file": "src/challenge/which-alarm.ts",
-      "artifactSha256": "96b7b6e6f9d4330a3594a9ee6f8ade1c8f72a9b0f46e6396b636731b21f2925c",
+      "artifactSha256": "a0bb0125ce5155301c8401ba6914a3c1aa6ed5cb8d00f409fe8ad1089ee1ca0e",
       "failedTest": "runs the lab's own checks and gets every answer that was worked out by hand"
     },
     {
       "name": "the tally check gets the ballots that the trustee counted, not the board",
       "file": "src/challenge/which-alarm.ts",
-      "artifactSha256": "4ce15b059c99c1db03b69a44ce427686d9a49bc91e74bc6bc2f936b296f42d1d",
+      "artifactSha256": "fcfc55c1836f57117e0b42da3588fbf7b2ba41936c129380299d971de11259fb",
       "failedTest": "runs the lab's own checks and gets every answer that was worked out by hand"
     },
     {
       "name": "the audit opens a ballot that always holds the voter's choice",
       "file": "src/challenge/which-alarm.ts",
-      "artifactSha256": "db279431f7f5f8dd06386b498adfe3c19dc8e456192977a6b3f6d9780fb5eec1",
+      "artifactSha256": "9adb986cb7dacea17819ab040de38bf7810ccf1bb362b34b8b02fdb2dc47c73f",
       "failedTest": "runs the lab's own checks and gets every answer that was worked out by hand"
     }
   ],

@@ -11,7 +11,7 @@ export function mountVerifiableBallotChallenge(panel: HTMLElement): void {
     intro:
       'The tabs above show what each check proves and what it leaves open. Now you put the four checks together. You follow 16 voters whose ballots pass through a device, a board and a trustee, and any of the three may cheat. You write down what each check will say, and then the lab makes the ballots, changes the board and runs its own checks.',
     rules:
-      'Every game has 16 new voters. You win a game when all four answers are right for all 16 voters. No fixed list of answers wins more than 1 game in 30 million. A program that is right about three checks and tosses a coin for the fourth wins 1 game in 65,536. The voters are drawn so that you lose every game if one condition in one of your rules is missing, added or exchanged. A rule that is wrong only in a rarer case can still win some games. An exception, a wrong return type or a timeout stops the run as an error, and an error is never counted as a win.',
+      'Every game has 16 new voters. You win a game when all four answers are right for all 16 voters. No fixed list of answers wins more than 1 game in 30 million. A program that is right about three checks and tosses a coin for the fourth wins 1 game in 65,536. The voters are drawn to catch small mistakes. Take the rules as the solution writes them, leave out one condition or put a condition about another fact in its place, and you lose every game. Other mistakes can win some games, and a few win almost every game. An exception, a wrong return type or a timeout stops the run as an error, and an error is never counted as a win.',
     exercise: {
       id: 'which-alarm',
       label: 'Predict which checks raise the alarm',

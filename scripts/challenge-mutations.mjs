@@ -16,6 +16,10 @@ export const mutations = [
   { name: 'a wrong prediction counts as right', owner: "counts a voter as right only when all four checks are right, and refuses other items",
     before: "CHECKS.every((check) => prediction[check] === answer[check])",
     after: "CHECKS.some((check) => prediction[check] === answer[check])" },
+  // The draw of the voters.
+  { name: 'the voters stand in the order in which they were drawn', owner: 'puts the voters of a game into random order, so that no place says anything about the answer',
+    before: 'return shuffled(drawn);',
+    after: 'return shuffled(drawn).map((_, place) => drawn[place]!);' },
   // The lab's own outcome.
   { name: "the voter looks up the tracker after the late change", owner: byHand,
     before: "const found = board.has(tracker(mine));\n  const atLookup",

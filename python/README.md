@@ -53,10 +53,12 @@ checks raises the alarm?
 | `tally` | is the published count the count of the ballots on the board? |
 
 You win a game when all 16 dictionaries are right. No fixed list of answers wins more than 1 game in 30
-million. The voters are drawn so that a near miss loses every game. A near miss is a program in which one
-condition in one rule is missing, added or exchanged. A condition is about one fact, such as "the ballot was
-replaced", or it compares the voter's choice and the two ballots. A rule that is wrong only in a rarer case,
-which takes two conditions or more to describe, can still win some games. So one good run is not a proof.
+million. The voters are drawn so that a near miss loses every game. A near miss is a program with the rules
+as the solution writes them, but one condition is missing or another one stands in its place, so that the
+rule says something else. A condition says that a fact has a certain value or does not have it, such as "the
+ballot was replaced", or that two of these are the same or different: the voter's choice, the audited ballot
+and the cast ballot. Other mistakes can win some games, and a few win almost every game. So a high rate is
+not a proof that your rules are right.
 
 You may call `scenario.info()` up to 8 times per game. `run_game.py` prints what happened in each
 game, then your success rate with a 95% interval. Add `--trials 20` to play more games.
@@ -73,7 +75,7 @@ what `scenario.info()` returns.
 ## One difference from the page
 
 The page uses a group with numbers of 2048 bits, from RFC 5114. This kit uses a smaller group with numbers
-of 1024 bits, made for the kit, because Python would otherwise need about a second for every game. The
+of 1024 bits, made for the kit, because Python would otherwise need about two seconds for every game. The
 encryption, the proofs, the board and the count work in the same way.
 
 ## What is in the kit
