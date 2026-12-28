@@ -70,7 +70,7 @@ body {
 /* On a phone the two halves stack; hero-main drops its 20rem floor so it fits a 320px viewport. */
 @media (max-width:640px){.cl-hero{flex-direction:column;}.cl-hero-main{min-width:0;flex-basis:auto;}.cl-hero-why{flex-basis:auto;width:100%;}}
 
-/* ---------- exhibit strip (the seven tabs) ---------- */
+/* ---------- exhibit strip (the eight tabs) ---------- */
 /* The shared strip. --strip-line is the cell boundary, mapped to this lab's
    --control-border: 3.59:1 on the page and 3.28:1 on a cell. The cell lines
    are real top and left borders rather than the shared sheet's inset
@@ -315,6 +315,45 @@ body {
 
 .tamper { margin-top: 0.3rem; display: grid; gap: 0.5rem; }
 .tamper-out { display: grid; gap: 0.4rem; }
+
+/* The Challenge. The shared panel brings its own stylesheet and reads the --student-* names;
+   they point at this lab's own colours. */
+.cl-hero + .challenge-callout { margin: 1rem 0 0; border: 1px solid var(--accent); background: var(--surface); }
+.cl-hero + .challenge-callout a { color: var(--accent); font-weight: 700; }
+#challenge {
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-text);
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--bg);
+  --student-bg-raised: #1a212b;
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-surface-3: #243044;
+  --student-border: color-mix(in srgb, var(--control-border) 85%, var(--text));
+  --student-border-strong: color-mix(in srgb, var(--control-border) 70%, var(--text));
+  --student-text: var(--text);
+  --student-text-dim: #cdd5de;
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: #1a212b;
+  --student-ok: var(--ok-text);
+  --student-ok-bg: #12281b;
+  --student-ok-ink: var(--text);
+  --student-warning: var(--alarm-text);
+  --student-warning-bg: #2d2414;
+  --student-alarm: var(--bad-text);
+  --student-alarm-bg: #331b1e;
+  --student-alarm-ink: var(--text);
+  --student-mono: var(--mono);
+  --student-display: inherit;
+  scroll-margin-top: 5rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+#challenge details { padding: .8rem 1rem; }
+#challenge #student-trace { max-height: 20rem; overflow-y: auto; }
 
 /* ---------- end of the page: Further reading, Related demos, verse ---------- */
 #further-reading,

@@ -1,0 +1,53 @@
+{
+  "about": "Voters worked out by hand from the lab's own rules: verifyZeroOne (the board admits a ballot only with a valid 0/1 proof), auditCheck (it opens only the audited ballot), Board.has (is this tracker on the board now) and verifyTally (is the published product the product of the board now). The page's unit test and the Python kit read this file.",
+  "voters": [
+    {
+      "voter_wants": 1, "audited_ballot_holds": 1, "cast_ballot_holds": 1, "same_ballot_as_another_voter": false,
+      "board_change": "none", "change_time": "never", "trustee_counts": "board_at_count",
+      "alarms": { "cast": false, "audit": false, "tracker": false, "tally": false },
+      "why": "Everybody is honest, so every check is quiet."
+    },
+    {
+      "voter_wants": 1, "audited_ballot_holds": 1, "cast_ballot_holds": 0, "same_ballot_as_another_voter": false,
+      "board_change": "none", "change_time": "never", "trustee_counts": "board_at_lookup",
+      "alarms": { "cast": false, "audit": false, "tracker": false, "tally": false },
+      "why": "The device was honest for the audit and changed the vote afterwards. A 0 is a valid ballot, its tracker is on the board and it is counted, so no check notices. The old copy of the board is still right."
+    },
+    {
+      "voter_wants": 0, "audited_ballot_holds": 1, "cast_ballot_holds": 0, "same_ballot_as_another_voter": false,
+      "board_change": "none", "change_time": "never", "trustee_counts": "all_but_one",
+      "alarms": { "cast": false, "audit": true, "tracker": false, "tally": true },
+      "why": "Opening the first ballot shows a 1 where the voter wanted a 0. The product of two ballots is not the product of three."
+    },
+    {
+      "voter_wants": 1, "audited_ballot_holds": 1, "cast_ballot_holds": 2, "same_ballot_as_another_voter": false,
+      "board_change": "none", "change_time": "never", "trustee_counts": "board_at_lookup",
+      "alarms": { "cast": true, "audit": false, "tracker": true, "tally": false },
+      "why": "A ballot that holds 2 has no valid proof. The board refuses it, so its tracker is nowhere, and the count of the other ballots fits."
+    },
+    {
+      "voter_wants": 0, "audited_ballot_holds": 0, "cast_ballot_holds": 0, "same_ballot_as_another_voter": false,
+      "board_change": "removed", "change_time": "before_lookup", "trustee_counts": "board_at_count",
+      "alarms": { "cast": false, "audit": false, "tracker": true, "tally": false },
+      "why": "The voter looks for a ballot that is gone. The count fits the board as it is, without that ballot."
+    },
+    {
+      "voter_wants": 1, "audited_ballot_holds": 1, "cast_ballot_holds": 1, "same_ballot_as_another_voter": true,
+      "board_change": "replaced", "change_time": "before_lookup", "trustee_counts": "board_at_count",
+      "alarms": { "cast": false, "audit": false, "tracker": false, "tally": false },
+      "why": "This is the clash attack: the copy of the other voter has the same tracker, so the lookup succeeds although this voter's own copy was replaced."
+    },
+    {
+      "voter_wants": 0, "audited_ballot_holds": 0, "cast_ballot_holds": 0, "same_ballot_as_another_voter": false,
+      "board_change": "removed", "change_time": "after_lookup", "trustee_counts": "board_at_count",
+      "alarms": { "cast": false, "audit": false, "tracker": false, "tally": false },
+      "why": "The ballot was still there at the lookup. It left before the count, and the trustee counted the board without it."
+    },
+    {
+      "voter_wants": 1, "audited_ballot_holds": 0, "cast_ballot_holds": 1, "same_ballot_as_another_voter": false,
+      "board_change": "replaced", "change_time": "after_lookup", "trustee_counts": "board_at_lookup",
+      "alarms": { "cast": false, "audit": true, "tracker": false, "tally": true },
+      "why": "The lookup came before the change. The trustee multiplied the old ballots, and one of them is no longer on the board, so the products differ."
+    }
+  ]
+}

@@ -31,6 +31,7 @@ Primitives: exponential ElGamal over the RFC 5114 §2.3 group (2048-bit p, 256-b
 5. **Clash attack** — three voters, one shared receipt, every check green and a vote missing.
 6. **Weak Fiat–Shamir** — the Bernhard–Pereira–Warinschi forgery: a ballot worth 3 votes passes with the weak hash and fails with the strong one.
 7. **Scope & sources.**
+8. **Challenge** — a Python program that predicts which check raises the alarm; see [below](#challenge-which-check-raises-the-alarm).
 
 ## When to Use It
 
@@ -45,6 +46,31 @@ Primitives: exponential ElGamal over the RFC 5114 §2.3 group (2048-bit p, 256-b
 https://systemslibrarian.github.io/crypto-lab-verifiable-ballot/
 
 Cast an encrypted ballot, check the tally, catch a cheating device with an audit, watch a clash attack pass every voter's check, and forge a 0/1 proof against the weak hash.
+
+## Challenge: Which Check Raises the Alarm?
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-verifiable-ballot/#challenge) lets students write and run Python in the page. It has one exercise, at advanced level.
+
+| The program receives | It must return |
+| --- | --- |
+| the facts about six voters: what the voter wants, what the device put into the audited ballot and into the cast ballot, whether another voter has the same ballot, what the board changed and when, and which ballots the trustee multiplied | a list of six dictionaries, each with `True` or `False` for `cast`, `audit`, `tracker` and `tally`. `True` means that the check raises the alarm |
+
+A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then makes the ballots with `prepare`, changes the board, and runs its own checks: the 0/1 proof when the board admits the ballot, `auditCheck`, the tracker lookup and `verifyTally`.
+
+| Program | Predicted wins | Why |
+| --- | --- | --- |
+| The worked solution | every game | It asks what each check looks at, and at which moment. |
+| The starter, which says that nobody ever notices anything | none | Every check raises the alarm for at least one voter of every game. |
+| A program that believes that the audit speaks about the ballot that was cast | none | In every game at least one device is honest for the audit and cheats afterwards. |
+| Any other common half-right rule for one check, with the other three right | none | Every game has a voter for whom that rule is wrong. The tests try 24 such rules. |
+| Three checks right and a fair coin for the fourth | 1 in 64 | Six voters, so six coins must be right. |
+| The best fixed list of answers | about 1 in 95,000 | Computed exactly over all possible lists of answers. |
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. A right program never loses by bad luck: the checks have fixed outcomes.
+
+The rules of the game are in `src/challenge/which-alarm.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `verifiable-ballot-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. One difference from the page: it uses a smaller group, because Python would need about a second for every game in the page's group. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -61,14 +87,14 @@ Voters can check that their ballot was counted, and anyone can check the tally, 
 ```bash
 npm ci
 npm run dev          # http://localhost:5173/crypto-lab-verifiable-ballot/
-npm test             # unit tests and KATs (Vitest)
+npm test             # Python kit tests (Python 3.10 or newer), unit tests and KATs (Vitest)
 npm run test:e2e:all # accessibility gate + claims suite (Playwright, builds first)
 npm run test:mutations
 ```
 
 ## Build & Verify
 
-- **Unit tests (Vitest): 48 tests**, including:
+- **Unit tests of the exhibits (Vitest): 48 tests**, including:
   - Group: RFC 5114 §2.3 structure, p and q probable primes, and the RFC's Appendix A.3 vector g^xA = yA.
   - Encodings: fixed byte strings for the field encoding and SHA-256 checked against node:crypto.
   - A. Soundness: 1,000 seeded 0/1 ballots verify; the honest prover refuses v = 2 and v = −1; every one of the eight proof fields, the ciphertext, the key and the context, perturbed, fails; six named forgery attempts for an encryption of 2 fail.
@@ -80,7 +106,17 @@ npm run test:mutations
 - **Claims suite (Playwright): 10 tests** — the cast ballot's five equations and its tracker recomputed from the printed hex with code written in the test, the tally, the audit, both retirements, the weak and strong Fiat–Shamir runs, and the negative claim in its fixture (§4.1d).
 - **Maintenance controls: 12 tests** on the workflow, pinning and provenance, run before every build.
 - **Mutation ledger: 15 of 15 killed** — the brief's four (challenge split not enforced; only one tally component multiplied; a decryption equation skipped; the audit revealing a different ballot's randomness), the two §4.1d bites, two retirement mutations, the strong hash losing the ciphertext, the subgroup check, the prover's refusal, duplicate IDs, the byte source, the tracker's inputs, and one proving the accessibility gate bites. Run by `scripts/mutate.mjs`; its record is `mutations/observed.json`.
+- **Challenge:** see the list below.
 - **Accessibility gate:** axe-core WCAG 2.1 A/AA plus arithmetic contrast, non-text contrast, reflow at 380px, scroll-region and focus oracles over every driven state at desktop and phone width. Zero violations.
+
+The Challenge adds:
+
+- 12 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
+- 16 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
+- 14 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
+
+The size budget counts the Challenge apart: 35 kB of JavaScript for the lab itself, as before, and an own limit for the shared student workspace, which loads after the first panel. Pyodide loads only after the first run.
 
 ## Claim-to-evidence table
 

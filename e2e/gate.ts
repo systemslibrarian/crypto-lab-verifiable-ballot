@@ -230,7 +230,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(7);
+  await expect(page.locator('.tab-btn')).toHaveCount(8);
 
   await expect(page.locator('a.cl-skip-link')).toHaveAttribute('href', '#app');
   await expect(page.locator('#app')).toHaveCount(1);
@@ -242,13 +242,16 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#cl-theme-toggle')).toHaveCount(0);
 
   // ── The arrival state: the intro panel, text only, no verdicts ──────────
-  // Panels render lazily, so the other five are hidden AND EMPTY until their
+  // Panels render lazily, so six of the others are hidden AND EMPTY until their
   // tab is first activated — "empty" is this lab's tell that a renderer threw.
   await expect(page.locator('#panel-intro')).toBeVisible();
   await expect(page.locator('#panel-intro h2')).toHaveCount(1);
   await expect(page.locator('#properties tbody tr')).toHaveCount(3);
   await expect(page.locator('#panel-intro .callout-caveat')).toHaveCount(1);
-  await expect(page.locator('[data-verdict], .verdict, [data-check]')).toHaveCount(0);
+  // The Challenge tab holds the shared student workspace, which has its own state line and its own
+  // spec (challenge.spec.ts). It is filled at the start, so it is left out of these two checks.
+  await expect(page.locator('main > :not(#panel-challenge) :is([data-verdict], .verdict, [data-check])')).toHaveCount(0);
+  await expect(page.locator('#panel-challenge')).toBeHidden();
   for (const id of ['cast', 'board', 'audit', 'clash', 'weakfs', 'scope']) {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
     await expect(page.locator(`#panel-${id}`)).toBeEmpty();

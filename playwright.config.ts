@@ -5,6 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
  * here is what ships:
  *   - a11y.spec.ts   — the axe WCAG gate plus this repo's own oracles.
  *   - claims.spec.ts — what the page SAYS, recomputed independently.
+ *   - challenge.spec.ts — the student Challenge, with real Python in the page.
  *
  * Port 4756 is this lab's own. It was the next free port in the catalog's
  * tools/playwright-ports.json registry on 2026-11-23; pinning it there is the
@@ -29,6 +30,7 @@ export default defineConfig({
   projects: [
     { name: 'a11y', testMatch: /a11y\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark', launchOptions: { executablePath } } },
     { name: 'claims', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Chrome'], launchOptions: { executablePath } } },
+    { name: 'challenge', testMatch: /challenge\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark', launchOptions: { executablePath } } },
   ],
   webServer: {
     // Build before serving: `vite preview` only serves whatever is already in

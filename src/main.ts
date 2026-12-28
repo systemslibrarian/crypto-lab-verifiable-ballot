@@ -7,7 +7,7 @@ import { renderClashPanel } from './ui/clashPanel';
 import { renderWeakFsPanel } from './ui/weakfsPanel';
 import { renderScopePanel } from './ui/scopePanel';
 
-type PanelKey = 'intro' | 'cast' | 'board' | 'audit' | 'clash' | 'weakfs' | 'scope';
+type PanelKey = 'intro' | 'cast' | 'board' | 'audit' | 'clash' | 'weakfs' | 'scope' | 'challenge';
 
 const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   intro: renderIntroPanel,
@@ -17,6 +17,7 @@ const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   clash: renderClashPanel,
   weakfs: renderWeakFsPanel,
   scope: renderScopePanel,
+  challenge: () => {}, // filled below, by its own part of the bundle
 };
 const rendered = new Set<PanelKey>();
 
@@ -70,3 +71,9 @@ function wireTabs(): void {
 
 wireTabs();
 selectTab('intro');
+
+// The Challenge brings the shared student workspace, which is larger than the rest of the lab, so it
+// is loaded after the first panel. A link to #challenge and an old #share= link open its tab.
+void import('./student-challenge').then(({ mountVerifiableBallotChallenge }) =>
+  mountVerifiableBallotChallenge(document.getElementById('challenge')!, () => selectTab('challenge')),
+);
