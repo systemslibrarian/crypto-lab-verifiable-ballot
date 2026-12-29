@@ -1,7 +1,7 @@
 /**
  * Challenge game: predict which checks raise the alarm.
  *
- * Every game follows six voters through a small election in which the device, the board or the
+ * Every game follows 16 voters through a small election in which the device, the board or the
  * trustee may cheat. The student predicts what the four checks of this lab say: the 0/1 proof of the
  * cast ballot, the audit, the tracker lookup and the tally check. Then the lab makes the ballots,
  * changes the board and runs its own checks.
@@ -15,13 +15,14 @@ import { makeBallot, newElection, tracker, type Ballot, type Election } from '..
 import { trusteeDecrypts, verifyTally } from '../election/tally';
 import { cryptoBytes, randomScalar, RFC5114_2048_256 as G } from '../group/modp';
 import { DEFAULT_RNG } from '../rng';
-import { createScenarioGame, pick, type Outcome, type ScenarioRules } from './scenario-game';
+import { createScenarioGame, pick, shuffled, type Outcome, type ScenarioRules } from './scenario-game';
 
-export const VOTERS = 6;
+export const VOTERS = 16;
 export const CHECKS = ['cast', 'audit', 'tracker', 'tally'] as const;
+export type Check = (typeof CHECKS)[number];
 
 /** True for every check that raises the alarm. */
-export type Alarms = Readonly<Record<(typeof CHECKS)[number], boolean>>;
+export type Alarms = Readonly<Record<Check, boolean>>;
 
 /** The public facts about one voter, with the names that `scenario.info()` uses. */
 export interface Voter {
@@ -37,7 +38,7 @@ export interface Voter {
 }
 
 const SHAPE = 'a dictionary with True or False for "cast", "audit", "tracker" and "tally". True means that the check raises the alarm.';
-const NAMES: Readonly<Record<(typeof CHECKS)[number], string>> = {
+const NAMES: Readonly<Record<Check, string>> = {
   cast: 'the cast check',
   audit: 'the audit',
   tracker: 'the tracker',
@@ -92,64 +93,127 @@ export function everyVoter(): Voter[] {
   return voters;
 }
 
-/** The answer by reasoning. It is used only to draw the voters. The lab's own checks decide the game. */
-export function expected(one: Voter): Alarms {
-  const refused = one.cast_ballot_holds === 2;
-  return {
-    cast: refused,
-    audit: one.audited_ballot_holds !== one.voter_wants,
-    tracker: refused || (one.change_time === 'before_lookup' && !one.same_ballot_as_another_voter),
-    tally: one.trustee_counts === 'all_but_one' || (one.trustee_counts === 'board_at_lookup' && one.change_time === 'after_lookup'),
-  };
+/**
+ * The conditions that a rule for a check can be made of: every value of every fact, and the
+ * comparisons of the voter's choice and the two ballots.
+ */
+export const CONDITIONS: Readonly<Record<string, (one: Voter) => boolean>> = {
+  'the voter wants 1': (one) => one.voter_wants === 1,
+  'the audited ballot holds 1': (one) => one.audited_ballot_holds === 1,
+  'the cast ballot holds 0': (one) => one.cast_ballot_holds === 0,
+  'the cast ballot holds 1': (one) => one.cast_ballot_holds === 1,
+  'the cast ballot holds 2': (one) => one.cast_ballot_holds === 2,
+  'the cast ballot holds the other vote': (one) => one.cast_ballot_holds === 1 - one.voter_wants,
+  'the cast ballot does not hold the choice': (one) => one.cast_ballot_holds !== one.voter_wants,
+  'the audited ballot does not hold the choice': (one) => one.audited_ballot_holds !== one.voter_wants,
+  'the two ballots hold different votes': (one) => one.audited_ballot_holds !== one.cast_ballot_holds,
+  'another voter has the same ballot': (one) => one.same_ballot_as_another_voter,
+  'the board was changed': (one) => one.board_change !== 'none',
+  'the ballot was removed': (one) => one.board_change === 'removed',
+  'the ballot was replaced': (one) => one.board_change === 'replaced',
+  'the change came before the lookup': (one) => one.change_time === 'before_lookup',
+  'the change came after the lookup': (one) => one.change_time === 'after_lookup',
+  'the trustee counts the board': (one) => one.trustee_counts === 'board_at_count',
+  'the trustee counts an old copy': (one) => one.trustee_counts === 'board_at_lookup',
+  'the trustee leaves one ballot out': (one) => one.trustee_counts === 'all_but_one',
+};
+
+/** One condition, or the opposite of it. */
+interface Test { readonly condition: string; readonly holds: boolean }
+/** The alarm is raised in any one of these cases. A case applies when all its tests do. */
+export type Rule = readonly (readonly Test[])[];
+
+const when = (condition: string, holds = true): Test => ({ condition, holds });
+
+/** The right rules. They are used only to draw the voters. The lab's own checks decide the game. */
+export const RIGHT: Readonly<Record<Check, Rule>> = {
+  cast: [[when('the cast ballot holds 2')]],
+  audit: [[when('the audited ballot does not hold the choice')]],
+  tracker: [
+    [when('the cast ballot holds 2')],
+    [when('the change came before the lookup'), when('another voter has the same ballot', false)],
+  ],
+  tally: [
+    [when('the trustee leaves one ballot out')],
+    [when('the trustee counts an old copy'), when('the change came after the lookup')],
+  ],
+};
+
+export const raises = (rule: Rule, one: Voter): boolean =>
+  rule.some((all) => all.every((test) => CONDITIONS[test.condition]!(one) === test.holds));
+
+/** The answer by reasoning. */
+export const expected = (one: Voter): Alarms => ({
+  cast: raises(RIGHT.cast, one),
+  audit: raises(RIGHT.audit, one),
+  tracker: raises(RIGHT.tracker, one),
+  tally: raises(RIGHT.tally, one),
+});
+
+/**
+ * Every rule that is one step away from the right one: always quiet, always an alarm, one case
+ * missing or added, or one condition of a case missing, added or exchanged. Two more rules need two
+ * conditions: a copy of the ballot that hides only a removal, or only a replacement.
+ */
+export function nearMisses(check: Check): Rule[] {
+  const right = RIGHT[check];
+  const tests = Object.keys(CONDITIONS).flatMap((condition) => [when(condition), when(condition, false)]);
+  const rules: Rule[] = [[], [[]], ...tests.map((test) => [...right, [test]])];
+  right.forEach((all, place) => {
+    const instead = (...cases: Test[][]): Rule => [...right.slice(0, place), ...cases, ...right.slice(place + 1)];
+    rules.push(instead());
+    for (const test of tests) rules.push(instead([...all, test]));
+    all.forEach((_, spot) => {
+      const others = all.filter((__, index) => index !== spot);
+      if (others.length > 0) rules.push(instead(others));
+      for (const test of tests) rules.push(instead([...others, test]));
+    });
+  });
+  if (check === 'tracker') {
+    for (const kind of ['the ballot was removed', 'the ballot was replaced']) {
+      rules.push([...right, [when('the change came before the lookup'), when(kind)]]);
+    }
+  }
+  return rules;
 }
 
-/** Each lesson is a voter for whom a common half-right rule is wrong. Every game holds all of them. */
-export function lessons(one: Voter): boolean[] {
-  const alarms = expected(one);
-  const { board_change: change, same_ballot_as_another_voter: same, trustee_counts: trustee } = one;
-  const changedVote = one.cast_ballot_holds === 1 - one.voter_wants;
-  const before = one.change_time === 'before_lookup';
-  const after = one.change_time === 'after_lookup';
-  const oldCopy = trustee === 'board_at_lookup';
-  return [
-    !alarms.audit && one.cast_ballot_holds !== one.voter_wants, // a good audit says nothing about the ballot that was cast
-    alarms.audit, // an audit can raise the alarm
-    changedVote && !alarms.tracker, // a changed vote that the voter still finds on the board
-    changedVote && !alarms.tally, // a changed vote in a count that fits
-    one.cast_ballot_holds === 2 && oldCopy, // a refused ballot was never on the board
-    before && same, // the copy of another voter hides the loss
-    before && !same && change === 'replaced', // a replaced ballot has another tracker
-    after && !same, // the lookup came too early
-    change !== 'none' && !alarms.tally, // a count can fit a board that was changed
-    after && oldCopy && change === 'replaced', // the trustee multiplied what is no longer there
-    after && trustee === 'board_at_count', // a late change that the trustee follows
-    oldCopy && !after, // an old copy of an unchanged board is still right
-    trustee === 'all_but_one', // a ballot left out of the product
-    change === 'removed',
-  ];
-}
+const STORIES: readonly Voter[] = everyVoter();
 
-interface Story {
-  readonly voter: Voter;
-  /** The lessons of this voter, one bit for each. */
-  readonly holds: number;
-}
+/**
+ * The lessons of the game. Each one is the set of stories that show one near miss to be wrong. A set
+ * that contains a smaller one is left out, because a story from the smaller set shows both. The
+ * rarest lessons come first.
+ */
+export const LESSONS: readonly ReadonlySet<Voter>[] = (() => {
+  const found = new Map<string, Set<Voter>>();
+  for (const check of CHECKS) {
+    const right = STORIES.map((one) => raises(RIGHT[check], one));
+    for (const rule of nearMisses(check)) {
+      const places = [...STORIES.keys()].filter((place) => raises(rule, STORIES[place]!) !== right[place]);
+      if (places.length > 0) found.set(places.join(), new Set(places.map((place) => STORIES[place]!)));
+    }
+  }
+  const kept: Set<Voter>[] = [];
+  for (const lesson of [...found.values()].sort((a, b) => a.size - b.size)) {
+    if (!kept.some((smaller) => [...smaller].every((one) => lesson.has(one)))) kept.push(lesson);
+  }
+  return kept;
+})();
 
-const STORIES = new Map<string, Story[]>();
-for (const voter of everyVoter()) {
-  const answer = JSON.stringify(expected(voter));
-  const holds = lessons(voter).reduce((bits, held, place) => (held ? bits + 2 ** place : bits), 0);
-  STORIES.set(answer, [...(STORIES.get(answer) ?? []), { voter, holds }]);
-}
-/** The 12 possible answers for one voter, each with its stories. */
-export const ANSWERS: readonly (readonly Story[])[] = [...STORIES.values()];
-const ALL_LESSONS = 2 ** lessons(ANSWERS[0]![0]!.voter).length - 1;
-
-/** Draw an answer for each voter, all 12 equally likely, then a story with that answer. Keep a game that holds every lesson. */
+/**
+ * Draw voters until every lesson is in the game, so that every near miss loses. Each voter is a
+ * random story for the rarest lesson that is still missing, or any story when none is.
+ */
 export function drawVoters(): Voter[] {
   for (;;) {
-    const drawn = Array.from({ length: VOTERS }, () => pick(pick(ANSWERS)));
-    if (drawn.reduce((bits, one) => bits | one.holds, 0) === ALL_LESSONS) return drawn.map((one) => one.voter);
+    const drawn: Voter[] = [];
+    let missing = LESSONS;
+    while (drawn.length < VOTERS) {
+      const one = pick(missing.length > 0 ? [...missing[0]!] : STORIES);
+      drawn.push(one);
+      missing = missing.filter((lesson) => !lesson.has(one));
+    }
+    if (missing.length === 0) return shuffled(drawn);
   }
 }
 
@@ -221,7 +285,7 @@ export function follow(one: Voter, others: Board): Outcome<Alarms> {
 }
 
 function explain(one: Voter, alarms: Alarms): string {
-  const said = (check: (typeof CHECKS)[number]): string => (alarms[check] ? 'alarm' : 'no alarm');
+  const said = (check: Check): string => (alarms[check] ? 'alarm' : 'no alarm');
   const cast = alarms.cast ? 'the proof fails, so the board refuses the ballot' : 'the proof shows a 0 or a 1';
   const audit = alarms.audit
     ? 'the opened ballot did not hold the voter’s choice'
@@ -232,7 +296,9 @@ function explain(one: Voter, alarms: Alarms): string {
   const tally = alarms.tally
     ? 'the trustee’s product is not the product of the ballots on the board'
     : `the trustee’s product fits the board${one.board_change === 'none' ? '' : ', although the board was changed'}`;
-  return `Cast check: ${said('cast')}, ${cast}. Audit: ${said('audit')}, ${audit}. Tracker: ${said('tracker')}, ${lookup}. Tally check: ${said('tally')}, ${tally}.`;
+  // The panel shortens a long list of what the program received, so the facts stand here too.
+  const facts = Object.entries(one).map(([name, value]) => `${name} = ${value === true ? 'True' : value === false ? 'False' : value}`).join(', ');
+  return `The facts were: ${facts}. Cast check: ${said('cast')}, ${cast}. Audit: ${said('audit')}, ${audit}. Tracker: ${said('tracker')}, ${lookup}. Tally check: ${said('tally')}, ${tally}.`;
 }
 
 /** One fresh game for the browser Challenge. */

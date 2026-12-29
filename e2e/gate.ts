@@ -218,7 +218,10 @@ export async function assertListSemantics(page: Page): Promise<void> {
 export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // The Python runner's sandboxed frame has no localStorage, so the theme is set in the page itself.
+  await page.addInitScript((t) => {
+    if (window.top === window) localStorage.setItem('theme', t);
+  }, theme);
   await assertThisLab(page, '.');
   expect(
     await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
@@ -242,17 +245,14 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#cl-theme-toggle')).toHaveCount(0);
 
   // ── The arrival state: the intro panel, text only, no verdicts ──────────
-  // Panels render lazily, so six of the others are hidden AND EMPTY until their
+  // Panels render lazily, so the other seven are hidden AND EMPTY until their
   // tab is first activated — "empty" is this lab's tell that a renderer threw.
   await expect(page.locator('#panel-intro')).toBeVisible();
   await expect(page.locator('#panel-intro h2')).toHaveCount(1);
   await expect(page.locator('#properties tbody tr')).toHaveCount(3);
   await expect(page.locator('#panel-intro .callout-caveat')).toHaveCount(1);
-  // The Challenge tab holds the shared student workspace, which has its own state line and its own
-  // spec (challenge.spec.ts). It is filled at the start, so it is left out of these two checks.
-  await expect(page.locator('main > :not(#panel-challenge) :is([data-verdict], .verdict, [data-check])')).toHaveCount(0);
-  await expect(page.locator('#panel-challenge')).toBeHidden();
-  for (const id of ['cast', 'board', 'audit', 'clash', 'weakfs', 'scope']) {
+  await expect(page.locator('[data-verdict], .verdict, [data-check]')).toHaveCount(0);
+  for (const id of ['cast', 'board', 'audit', 'clash', 'weakfs', 'scope', 'challenge']) {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
     await expect(page.locator(`#panel-${id}`)).toBeEmpty();
   }
@@ -644,7 +644,7 @@ async function openTab(page: Page, name: RegExp, panelId: string): Promise<void>
 export async function driveAllStates(page: Page, theme: string): Promise<void> {
   const scanAt = (s: string): Promise<void> => scan(page, `${theme} / ${s}`);
 
-  await scanAt('arrival: intro panel, six panels unrendered');
+  await scanAt('arrival: intro panel, seven panels unrendered');
 
   // ── The shared skip link, focused ───────────────────────────────────────
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
@@ -751,4 +751,25 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('a text input focused');
   await page.locator('#audit-flip').focus();
   await scanAt('a select focused');
+
+  // ── The Challenge: on arrival, with every folded part open and a finished batch, after a lost
+  //    game, and after a run that stopped on an error ──────────────────────
+  await openTab(page, /^Challenge$/, '#panel-challenge');
+  await expect(page.locator('#challenge [data-challenge-part="title"]')).toBeVisible();
+  await scanAt('Challenge: arrival');
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge: every part open, a finished batch');
+  const quiet = '{"cast": False, "audit": False, "tracker": False, "tally": False}';
+  await page.locator('#student-code').fill(`def predict(scenario):\n    return [${quiet} for _ in scenario.info()["voters"]]\n`);
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-trial')).toContainText('was wrong', { timeout: 120_000 });
+  await scanAt('Challenge: a lost game explained');
+  await page.locator('#student-code').fill('def predict(scenario):\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('Challenge: a run stopped by an error');
 }

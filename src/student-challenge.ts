@@ -3,26 +3,26 @@ import solution from '../python/solutions/which_alarm.py?raw';
 import { mountScenarioPanel } from './challenge/panel';
 import { createWhichAlarmGame } from './challenge/which-alarm';
 
-export function mountVerifiableBallotChallenge(panel: HTMLElement, reveal: () => void): void {
+export function mountVerifiableBallotChallenge(panel: HTMLElement): void {
   mountScenarioPanel(panel, {
     lab: 'verifiable-ballot',
     level: 'Advanced',
     goal: 'Predict which of the four checks raises the alarm when a ballot is altered, dropped or left alone.',
     intro:
-      'The tabs above show what each check proves and what it leaves open. Now you put the four checks together. You follow six voters whose ballots pass through a device, a board and a trustee, and any of the three may cheat. You write down what each check will say, and then the lab makes the ballots, changes the board and runs its own checks.',
+      'The tabs above show what each check proves and what it leaves open. Now you put the four checks together. You follow 16 voters whose ballots pass through a device, a board and a trustee, and any of the three may cheat. You write down what each check will say, and then the lab makes the ballots, changes the board and runs its own checks.',
     rules:
-      'Every game has 6 new voters. You win a game when all four answers are right for all 6 voters. The best fixed list of answers wins about 1 game in 95000. A program that is right about three checks and tosses a coin for the fourth wins 1 game in 64. Every game also has a voter for whom each common half-right rule is wrong. An exception, a wrong return type or a timeout stops the run as an error, and an error is never counted as a win.',
+      'Every game has 16 new voters. You win a game when all four answers are right for all 16 voters. No fixed list of answers wins more than 1 game in 30 million. A program that is right about three checks and tosses a coin for the fourth wins 1 game in 65,536. The voters are drawn to catch small mistakes. Take the rules as the solution writes them, leave out one condition or put a condition about another fact in its place, and you lose every game. Other mistakes can win some games, and a few win almost every game. An exception, a wrong return type or a timeout stops the run as an error, and an error is never counted as a win.',
     exercise: {
       id: 'which-alarm',
       label: 'Predict which checks raise the alarm',
       description:
         'Every voter gets two ballots from the device. The voter audits the first one, so it is opened and not cast. The voter casts the second one, looks up its tracker on the board, and later the trustee publishes the count. Two other voters are on the same board, one with a 0 and one with a 1. Your program reads what the device, the board and the trustee did, and predicts the four checks.',
       inputHint:
-        'Return a list of 6 dictionaries, in the order of the voters. Each one has True or False for "cast", "audit", "tracker" and "tally". True means that the check raises the alarm.',
+        'Return a list of 16 dictionaries, in the order of the voters. Each one has True or False for "cast", "audit", "tracker" and "tally". True means that the check raises the alarm.',
       apiHint:
         'def predict(scenario) -> list[dict[str, bool]]. Call scenario.info() with nothing between the parentheses. It returns a dictionary with "voters". Each voter has "voter_wants" (0 or 1), "audited_ballot_holds" (0 or 1), "cast_ballot_holds" (0, 1 or 2), "same_ballot_as_another_voter" (True or False), "board_change" ("none", "removed" or "replaced"), "change_time" ("never", "before_lookup" or "after_lookup") and "trustee_counts" ("board_at_count", "board_at_lookup" or "all_but_one").',
       explanation:
-        'The success rate is the percentage of fresh games for which all your answers were right. It shows that you know what each check of this lab sees and what it does not see. It says nothing about how often anybody cheats, or about any voting system in use.',
+        'The success rate is the percentage of fresh games for which all your answers were right. A high rate means that your rules agree with the checks of this lab in the games that were drawn. It is not a proof that they are right for every voter. It says nothing about how often anybody cheats, or about any voting system in use.',
       card: {
         construction:
           'The cast check is the 0/1 proof of the ballot that was cast. The board refuses a ballot whose proof fails. The audit compares the opened first ballot with the voter’s choice. The tracker lookup asks whether a ballot with this tracker is on the board at that moment. The tally check asks whether the trustee multiplied exactly the ballots that are on the board at the count, and used the right key.',
@@ -49,7 +49,7 @@ export function mountVerifiableBallotChallenge(panel: HTMLElement, reveal: () =>
       createGame: () => createWhichAlarmGame(),
     },
     returnShape:
-      'In this lab, <code>predict(scenario)</code> returns a list of 6 dictionaries. Each one looks like <code>{"cast": False, "audit": True, "tracker": False, "tally": False}</code>.',
+      'In this lab, <code>predict(scenario)</code> returns a list of 16 dictionaries. Each one looks like <code>{"cast": False, "audit": True, "tracker": False, "tally": False}</code>.',
     classroom: {
       steps: [
         'Run the starter without changing it. Pick one voter from the printed facts and write down the four answers on paper.',
@@ -60,5 +60,5 @@ export function mountVerifiableBallotChallenge(panel: HTMLElement, reveal: () =>
       ],
       handIn: 'Hand in your four rules, your program, the exported results and your answers to the last two steps.',
     },
-  }, reveal);
+  });
 }

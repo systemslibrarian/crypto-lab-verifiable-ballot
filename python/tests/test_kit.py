@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from itertools import combinations
 
 from kit_checks import ROOT, FrameChecks, oracle, run_game
 
@@ -38,6 +39,19 @@ CARELESS = {
     "the tally check notices a refused ballot": ("tally", lambda one: right(one)["tally"] or (
         one["trustee_counts"] == "board_at_lookup" and one["cast_ballot_holds"] == 2)),
     "the tally check notices a changed vote": ("tally", lambda one: right(one)["tally"] or one["cast_ballot_holds"] == 1 - one["voter_wants"]),
+    "an old copy of the board is wrong when the board was ever changed": ("tally", lambda one: one["trustee_counts"] == "all_but_one" or (
+        one["trustee_counts"] == "board_at_lookup" and one["board_change"] != "none")),
+    "leaving one ballot out does not matter for a refused ballot": ("tally", lambda one: right(one)["tally"] and not (
+        one["trustee_counts"] == "all_but_one" and one["cast_ballot_holds"] == 2)),
+    "the trustee leaves out the ballot of this voter": ("tally", lambda one: right(one)["tally"] and not (
+        one["trustee_counts"] == "all_but_one" and (one["cast_ballot_holds"] == 2 or one["board_change"] != "none"))),
+    "the copy of another voter also hides a late change": ("tally", lambda one: one["trustee_counts"] == "all_but_one" or (
+        right(one)["tally"] and not one["same_ballot_as_another_voter"])),
+    "the copy of another voter hides only a removal": ("tracker", lambda one: right(one)["tracker"] or (
+        one["change_time"] == "before_lookup" and one["board_change"] == "replaced")),
+    "the copy of another voter hides only a replacement": ("tracker", lambda one: right(one)["tracker"] or (
+        one["change_time"] == "before_lookup" and one["board_change"] == "removed")),
+    "a refused ballot makes the audit fail": ("audit", lambda one: right(one)["audit"] or one["cast_ballot_holds"] == 2),
     **{f"the {check} check is always quiet": (check, lambda one: False) for check in oracle.CHECKS},
     **{f"the {check} check always raises the alarm": (check, lambda one: True) for check in oracle.CHECKS},
 }
@@ -60,11 +74,14 @@ class VerifiableBallotTests(FrameChecks, unittest.TestCase):
         self.assertEqual(self.program()(run_game.open_oracle(oracle.create_game(self.EXERCISE, voters))[0]), [one["alarms"] for one in KNOWN])
         election = oracle.new_election()
         for facts, one in zip(voters, KNOWN):
-            self.assertEqual(oracle.follow(facts, election).answer, one["alarms"], one["why"])
+            outcome = oracle.follow(facts, election)
+            self.assertEqual(outcome.answer, one["alarms"], one["why"])
+            for name, value in facts.items():
+                self.assertIn(f"{name} = {value}", outcome.why)
 
     def test_the_real_checks_agree_with_the_reasoning_for_every_story(self):
         election, stories = oracle.new_election(), list(oracle.every_voter())
-        self.assertEqual((len(stories), len(oracle.ANSWERS)), (252, 12))
+        self.assertEqual((len(stories), len({oracle.expected(one) for one in stories})), (252, 12))
         for one in stories:
             self.assertEqual(oracle.follow(one, election).answer, right(one), one)
 
@@ -74,6 +91,35 @@ class VerifiableBallotTests(FrameChecks, unittest.TestCase):
             self.assertEqual(len(voters), oracle.VOTERS)
             for name, (check, rule) in CARELESS.items():
                 self.assertTrue(any(rule(one) != right(one)[check] for one in voters), name)
+
+    def test_every_near_miss_loses_every_game(self):
+        stories, wrong = oracle.STORIES, {}
+        for check in oracle.CHECKS:
+            for rule in oracle.near_misses(check):
+                shown = tuple(place for place, one in enumerate(stories) if oracle.raises(rule, one) != right(one)[check])
+                if shown:
+                    wrong[check, shown] = rule
+        self.assertEqual((len(wrong), len(oracle.LESSONS)), (466, 93))
+        for _ in range(100):
+            drawn = {stories.index(one) for one in oracle.draw_voters()}
+            for (check, shown), rule in wrong.items():
+                self.assertFalse(drawn.isdisjoint(shown), (check, rule))
+
+    def test_the_voters_stand_in_random_order(self):
+        games, places = 1000, range(oracle.VOTERS)
+        kinds, alike = {}, dict.fromkeys(combinations(places, 2), 0)
+        for _ in range(games):
+            answers = [oracle.expected(one) for one in oracle.draw_voters()]
+            for place, answer in enumerate(answers):
+                kinds.setdefault(answer, [0] * oracle.VOTERS)[place] += 1
+            for one, two in alike:
+                alike[one, two] += answers[one] == answers[two]
+        # Every kind of answer is equally frequent at every place, and every two places agree equally often.
+        # The bound is six standard deviations, so a fair order fails only a few times in a million runs.
+        self.assertEqual(len(kinds), 12)
+        for counts in (*kinds.values(), [*alike.values()]):
+            mean = sum(counts) / len(counts)
+            self.assertLess(max(abs(count - mean) for count in counts), 6 * (mean * (1 - mean / games)) ** 0.5)
 
     def test_one_wrong_check_is_enough_to_lose(self):
         voters = [{name: one[name] for name in FACTS} for one in KNOWN[:6]]

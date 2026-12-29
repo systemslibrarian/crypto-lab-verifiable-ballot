@@ -48,6 +48,18 @@
       "board_change": "replaced", "change_time": "after_lookup", "trustee_counts": "board_at_lookup",
       "alarms": { "cast": false, "audit": true, "tracker": false, "tally": true },
       "why": "The lookup came before the change. The trustee multiplied the old ballots, and one of them is no longer on the board, so the products differ."
+    },
+    {
+      "voter_wants": 1, "audited_ballot_holds": 0, "cast_ballot_holds": 2, "same_ballot_as_another_voter": false,
+      "board_change": "none", "change_time": "never", "trustee_counts": "all_but_one",
+      "alarms": { "cast": true, "audit": true, "tracker": true, "tally": true },
+      "why": "Everything goes wrong at once. The refused ballot is not on the board, so the ballot that the trustee leaves out is the one of another voter, and the products differ."
+    },
+    {
+      "voter_wants": 0, "audited_ballot_holds": 0, "cast_ballot_holds": 0, "same_ballot_as_another_voter": true,
+      "board_change": "removed", "change_time": "after_lookup", "trustee_counts": "board_at_lookup",
+      "alarms": { "cast": false, "audit": false, "tracker": false, "tally": true },
+      "why": "Another voter has the same ballot, and that copy stays on the board. The old copy of the board still has it twice, so the products differ."
     }
   ]
 }

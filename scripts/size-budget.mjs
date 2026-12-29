@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const BUDGETS = {
   lab: { js: 35 * 1024, css: 10 * 1024 }, // gzip bytes
-  // The shared student workspace of the Challenge. It is loaded after the first panel, and it is
+  // The shared student workspace of the Challenge. It is loaded when its tab opens, and it is
   // larger than the whole lab, so it has its own limit and cannot hide growth of the lab.
   challenge: { js: 45 * 1024, css: 6 * 1024 },
 };
