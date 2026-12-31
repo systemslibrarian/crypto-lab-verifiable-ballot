@@ -13,8 +13,12 @@ const EQUATIONS = [
   'c0 + c1 = H(election, X, R, S, A0, B0, A1, B1)',
 ];
 
-export function equationList(holds: readonly number[], prefix: string): HTMLElement {
-  return h('ul', { class: 'check-list' }, ...EQUATIONS.map((eq, i) => checkRow(holds.includes(i + 1), `(${i + 1}) ${eq}`, `${prefix}-eq${i + 1}`)));
+// The weak Fiat–Shamir mode leaves the statement out of the hash, so its equation (5) is shown as the verifier checks it.
+const WEAK_CHALLENGE = 'c0 + c1 = H(A0, B0, A1, B1)';
+
+export function equationList(holds: readonly number[], prefix: string, hash: 'strong' | 'weak' = 'strong'): HTMLElement {
+  const equations = hash === 'weak' ? [...EQUATIONS.slice(0, 4), WEAK_CHALLENGE] : EQUATIONS;
+  return h('ul', { class: 'check-list' }, ...equations.map((eq, i) => checkRow(holds.includes(i + 1), `(${i + 1}) ${eq}`, `${prefix}-eq${i + 1}`)));
 }
 
 export function ballotFields(b: Ballot, X: bigint): HTMLElement {

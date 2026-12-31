@@ -39,7 +39,7 @@ export function renderWeakFsPanel(root: HTMLElement): void {
       h('h3', {}, mode === 'weak' ? 'Weak hash' : 'Strong hash'),
       h('p', {}, `Five honest voters vote ${HONEST_VOTES.map((v) => (v ? 'yes' : 'no')).join(', ')} — ${honestYes} yes. Mallory, working with the trustees, submits ballot b-06, which encrypts ${FORGED_M}.`),
       h('h4', {}, 'Mallory\'s 0/1 proof'),
-      equationList(r.eq.holds, `wfs-${mode}`),
+      equationList(r.eq.holds, `wfs-${mode}`, mode),
       r.mallory.ok ? verdict('alarm', 'The board ACCEPTED b-06: its proof says "0 or 1".') : verdict('pass', `The board rejected b-06: ${r.mallory.reason}.`),
       h('h4', {}, 'The bulletin board'),
       boardTable(r.board),

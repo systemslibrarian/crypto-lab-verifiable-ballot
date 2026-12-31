@@ -181,9 +181,11 @@ test.describe('displayed claims', () => {
     await expect(page.locator('#wfs-out .broken-badge')).toHaveCount(1);
     await expect(page.locator('[data-claim="wfs-weak-tally"]')).toHaveText(String(2 + 3));
     expect(await page.locator('#wfs-out [data-check^="wfs-weak-eq"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-ok')))).toEqual(['true', 'true', 'true', 'true', 'true']);
+    await expect(page.locator('[data-check="wfs-weak-eq5"]')).toHaveText(/\(5\) c0 \+ c1 = H\(A0, B0, A1, B1\)$/);
     await page.locator('#wfs-strong').click();
     await expect(page.locator('#wfs-out .broken-badge')).toHaveCount(0);
     await expect(page.locator('[data-claim="wfs-strong-tally"]')).toHaveText('2');
     expect(await page.locator('#wfs-out [data-check^="wfs-strong-eq"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-ok')))).toEqual(['true', 'true', 'true', 'true', 'false']);
+    await expect(page.locator('[data-check="wfs-strong-eq5"]')).toContainText('c0 + c1 = H(election, X, R, S, A0, B0, A1, B1)');
   });
 });
