@@ -203,6 +203,10 @@
         <section id="panel-challenge" class="panel" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden><div id="challenge"></div></section>
       </main>
 
+      <section id="curve-status-2026-12" aria-labelledby="curve-status-title">
+        <h2 id="curve-status-title">Group status · Dec 2026</h2>
+        <p>Reviewed <strong>31 December 2026</strong>. <strong>OFFICIAL ACTION:</strong> this lab’s group, RFC 5114 §2.3, is the one that IKE calls <strong>group 24</strong>. On 30 December 2026, ODNI, ONCD, NSA, CISA and NIST named IKE groups 22, 23 and 24 as deprecated Diffie–Hellman groups to mitigate immediately. NIST also disallows new Diffie–Hellman key establishment with FIPS 186-type parameters, which have the same shape: a large prime with a small prime-order subgroup. This lab uses the group for ElGamal ballots rather than key exchange, but it rests on the same discrete-logarithm problem. It stays here because it matches the shape of the Helios design that the lab studies. Do not choose it for a new system. The statement publishes no attack, cost, or security level. <a href="https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography" target="_blank" rel="noopener noreferrer">Joint statement</a> · <a href="https://csrc.nist.gov/projects/crypto-transitions" target="_blank" rel="noopener noreferrer">NIST transitions</a> · <a href="https://datatracker.ietf.org/doc/html/rfc5114" target="_blank" rel="noopener noreferrer">RFC 5114</a></p>
+      </section>
       <!-- BEGIN GENERATED FURTHER READING -->
 
 <section id="further-reading" aria-labelledby="further-reading-title">

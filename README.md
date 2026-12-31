@@ -158,6 +158,10 @@ Coercion resistance (see Selene), mixnets (marked as an extension point, not bui
 
 *One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
+## Group status · Dec 2026
+
+Reviewed **31 December 2026**. **OFFICIAL ACTION:** this lab’s group, RFC 5114 §2.3, is the one that IKE calls **group 24**. On 30 December 2026, ODNI, ONCD, NSA, CISA and NIST named IKE groups 22, 23 and 24 as deprecated Diffie–Hellman groups to mitigate immediately. NIST also disallows new Diffie–Hellman key establishment with FIPS 186-type parameters, which have the same shape: a large prime with a small prime-order subgroup. This lab uses the group for ElGamal ballots rather than key exchange, but it rests on the same discrete-logarithm problem. It stays here because it matches the shape of the Helios design that the lab studies. Do not choose it for a new system. The statement publishes no attack, cost, or security level. [Joint statement](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography) · [NIST transitions](https://csrc.nist.gov/projects/crypto-transitions) · [RFC 5114](https://datatracker.ietf.org/doc/html/rfc5114) · [dated notice and sources](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md)
+
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
